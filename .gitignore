@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Android signing material
+android/keystore.properties
+android/app/*.keystore
+android/app/*.jks

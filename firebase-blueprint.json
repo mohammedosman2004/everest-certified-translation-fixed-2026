@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "PublicConfig": {
+      "title": "PublicConfig",
+      "description": "Public website settings, dynamic pricing rates, company profile, stats, and FAQs",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string" },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["kind", "payload"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Translation or certification service catalog item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "key": { "type": "string" },
+        "category": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "descAr": { "type": "string" },
+        "descEn": { "type": "string" },
+        "price": { "type": "number" },
+        "unitAr": { "type": "string" },
+        "unitEn": { "type": "string" },
+        "deliveryAr": { "type": "string" },
+        "deliveryEn": { "type": "string" },
+        "image": { "type": "string" },
+        "featuresAr": { "type": "array" },
+        "featuresEn": { "type": "array" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "key", "category", "titleAr", "titleEn", "price"]
+    },
+    "Translator": {
+      "title": "Translator",
+      "description": "Certified linguist profile and operational payroll metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "specialtyAr": { "type": "string" },
+        "specialtyEn": { "type": "string" },
+        "languages": { "type": "string" },
+        "experience": { "type": "string" },
+        "rating": { "type": "number" },
+        "available": { "type": "boolean" },
+        "ratePerPage": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "totalPaid": { "type": "number" }
+      },
+      "required": ["id", "nameAr", "nameEn", "specialtyAr", "languages", "available"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Published case study or completed enterprise project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "titleAr": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "clientAr": { "type": "string" },
+        "clientEn": { "type": "string" },
+        "category": { "type": "string" },
+        "volumeAr": { "type": "string" },
+        "volumeEn": { "type": "string" },
+        "summaryAr": { "type": "string" },
+        "summaryEn": { "type": "string" },
+        "year": { "type": "string" }
+      },
+      "required": ["id", "titleAr", "titleEn", "category"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Physical EVEREST branch office",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "addressAr": { "type": "string" },
+        "addressEn": { "type": "string" },
+        "phone": { "type": "string" },
+        "hoursAr": { "type": "string" },
+        "hoursEn": { "type": "string" },
+        "manager": { "type": "string" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "nameAr", "nameEn", "addressAr", "phone"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified client review displayed on the public website",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "rating", "comment"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Promotional coupon code for calculator and hosted checkout",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minAmount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "uses": { "type": "number" },
+        "labelAr": { "type": "string" },
+        "labelEn": { "type": "string" }
+      },
+      "required": ["id", "code", "type", "value", "active"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-free public tracking projection keyed by tracking code",
+      "type": "object",
+      "properties": {
+        "trackingCode": { "type": "string" },
+        "title": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "sourceLang": { "type": "string" },
+        "targetLang": { "type": "string" },
+        "stage": { "type": "string", "enum": ["new", "translating", "review", "stamping", "ready", "delivered"] },
+        "progress": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "currency": { "type": "string" },
+        "requiresStamp": { "type": "boolean" },
+        "translatorName": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["trackingCode", "title", "stage", "progress", "totalAmount", "paidAmount"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Translation order with client details, workflow stage, and payment ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "trackingCode": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "title": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "sourceLang": { "type": "string" },
+        "targetLang": { "type": "string" },
+        "pages": { "type": "number" },
+        "words": { "type": "number" },
+        "urgency": { "type": "string" },
+        "requiresStamp": { "type": "boolean" },
+        "requiresNotary": { "type": "boolean" },
+        "stage": { "type": "string", "enum": ["new", "translating", "review", "stamping", "ready", "delivered"] },
+        "progress": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "currency": { "type": "string" },
+        "promoCode": { "type": "string" },
+        "discountAmount": { "type": "number" },
+        "translatorId": { "type": "string" },
+        "translatorName": { "type": "string" },
+        "branchId": { "type": "string" },
+        "source": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "sourceFileUrl": { "type": "string" },
+        "sourceFileName": { "type": "string" },
+        "deliverableFileUrl": { "type": "string" },
+        "deliverableFileName": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "trackingCode", "ownerUid", "clientName", "title", "stage", "totalAmount", "paidAmount"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Formal quote request submitted via the smart calculator",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "sourceLang": { "type": "string" },
+        "targetLang": { "type": "string" },
+        "pages": { "type": "number" },
+        "words": { "type": "number" },
+        "urgency": { "type": "string" },
+        "requiresStamp": { "type": "boolean" },
+        "estimatedTotal": { "type": "number" },
+        "currency": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "converted", "archived"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "ownerUid", "clientName", "serviceType", "estimatedTotal", "status"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "CRM record for individual or corporate B2B client",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "type": { "type": "string", "enum": ["individual", "company"] },
+        "vip": { "type": "boolean" },
+        "totalOrders": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "type"]
+    },
+    "PaymentLink": {
+      "title": "PaymentLink",
+      "description": "Hosted checkout link for online order payment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderCode": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "paid", "expired"] },
+        "gateway": { "type": "string" },
+        "reference": { "type": "string" },
+        "verificationCode": { "type": "string" },
+        "promoCode": { "type": "string" },
+        "discountAmount": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "paidAt": { "type": "string" }
+      },
+      "required": ["id", "orderCode", "title", "amount", "currency", "status"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Treasury income or expense ledger entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "method": { "type": "string" },
+        "orderCode": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["id", "type", "category", "amount", "description", "date"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Office consumables, stamps, seals, and paper stock",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "branchId": { "type": "string" },
+        "quantity": { "type": "number" },
+        "minStock": { "type": "number" },
+        "unit": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "nameAr", "quantity", "minStock"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Staff daily check-in and check-out record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "staffUid": { "type": "string" },
+        "staffName": { "type": "string" },
+        "branchName": { "type": "string" },
+        "date": { "type": "string" },
+        "checkIn": { "type": "string" },
+        "checkOut": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "late", "checked_out"] },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "staffUid", "staffName", "date", "checkIn", "status"]
+    },
+    "ApprovalRequest": {
+      "title": "ApprovalRequest",
+      "description": "Maker-Checker approval request from restricted staff to Super Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "requesterUid": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "actionType": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "payload": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "reviewedAt": { "type": "string" }
+      },
+      "required": ["id", "requesterUid", "requesterName", "actionType", "summary", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational audit trail entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "action": { "type": "string" },
+        "entity": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "actorUid", "actorName", "action", "entity"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for clients or staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "kind": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "targetUid", "title", "message", "isRead"]
+    },
+    "RoleGrant": {
+      "title": "RoleGrant",
+      "description": "Admin or Staff role assignment keyed by Firebase UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "branchId": { "type": "string" },
+        "grantedAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "name"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Client user profile keyed by Firebase UID without privileged role fields",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "displayName", "email"]
+    }
+  },
+  "firestore": {
+    "/publicConfig/{docId}": { "schema": "PublicConfig", "description": "Public CMS settings, dynamic pricing, stats, and FAQs" },
+    "/services/{serviceId}": { "schema": "Service", "description": "Public translation services catalog" },
+    "/translators/{translatorId}": { "schema": "Translator", "description": "Certified translators directory" },
+    "/projects/{projectId}": { "schema": "Project", "description": "Published case studies" },
+    "/branches/{branchId}": { "schema": "Branch", "description": "EVEREST physical offices" },
+    "/testimonials/{testimonialId}": { "schema": "Testimonial", "description": "Client reviews" },
+    "/promoCodes/{promoId}": { "schema": "PromoCode", "description": "Active discount codes" },
+    "/orderTracking/{trackingCode}": { "schema": "OrderTracking", "description": "PII-free public order status projection" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Private client and enterprise orders" },
+    "/quotes/{quoteId}": { "schema": "Quote", "description": "Formal quote requests" },
+    "/clients/{clientId}": { "schema": "Client", "description": "CRM client directory" },
+    "/paymentLinks/{linkId}": { "schema": "PaymentLink", "description": "Hosted checkout links" },
+    "/transactions/{txId}": { "schema": "Transaction", "description": "Treasury financial ledger" },
+    "/inventory/{itemId}": { "schema": "InventoryItem", "description": "Office consumables inventory" },
+    "/attendance/{attId}": { "schema": "AttendanceRecord", "description": "Staff check-in/check-out records" },
+    "/approvals/{approvalId}": { "schema": "ApprovalRequest", "description": "Maker-Checker staff approval queue" },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "Immutable audit trail" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "Operational and client notifications" },
+    "/admins/{uid}": { "schema": "RoleGrant", "description": "Super Admin role grants" },
+    "/staff/{uid}": { "schema": "RoleGrant", "description": "Staff role grants" },
+    "/users/{uid}": { "schema": "UserProfile", "description": "User profiles" }
+  }
+}

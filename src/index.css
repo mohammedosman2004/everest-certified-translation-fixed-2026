@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --everest-navy: #0B2D4D;
+    --everest-navy-deep: #071E35;
+    --everest-blue: #1E4E79;
+    --everest-gold: #B68A35;
+    --everest-gold-soft: #FBF7EE;
+    --everest-ink: #0F172A;
+    --everest-muted: #475569;
+    --everest-surface: #FFFFFF;
+    --everest-bg: #F8FAFC;
+    --everest-border: #E2E8F0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    touch-action: manipulation;
+  }
+
+  html[lang="en"] {
+    font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .everest-crest-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230B2D4D' stroke-opacity='0.045' stroke-width='1.1'%3E%3Ccircle cx='60' cy='60' r='34'/%3E%3Ccircle cx='60' cy='60' r='28' stroke-dasharray='2 4'/%3E%3Cpath d='M36 73 L51 44 L60 58 L70 39 L84 73' stroke-width='1.5'/%3E%3Cline x1='34' y1='78' x2='86' y2='78'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+  }
+
+  .everest-crest-pattern-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23E8C983' stroke-opacity='0.06' stroke-width='1.1'%3E%3Ccircle cx='70' cy='70' r='40'/%3E%3Ccircle cx='70' cy='70' r='33' stroke-dasharray='2 5'/%3E%3Cpath d='M42 86 L59 51 L70 67 L81 45 L98 86' stroke-width='1.6'/%3E%3Cline x1='40' y1='92' x2='100' y2='92'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 140px 140px;
+  }
+}
+
+@keyframes everestTabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes everestDropdownPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tab-enter {
+  animation: everestTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dropdown-pop {
+  animation: everestDropdownPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-pdf-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}

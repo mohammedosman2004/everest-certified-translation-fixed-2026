@@ -1,0 +1,650 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'mohammefothman@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStaff() {
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && !id.matches('.*[/\\\\].*');
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptNum(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isValidStage(stage) {
+      return stage in ['new', 'translating', 'review', 'stamping', 'ready', 'delivered'];
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validators
+    // ------------------------------------------------------------------
+    function isValidPublicConfig(data) {
+      return data.keys().hasAll(['kind', 'payload']) &&
+             data.keys().hasOnly(['kind', 'payload', 'updatedAt']) &&
+             isNonEmptyStr(data.kind, 60) &&
+             data.payload is map &&
+             isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['id', 'key', 'category', 'titleAr', 'titleEn', 'price']) &&
+             data.keys().hasOnly(['id', 'serviceCode', 'key', 'category', 'titleAr', 'titleEn', 'descAr', 'descEn', 'price', 'unitAr', 'unitEn', 'deliveryAr', 'deliveryEn', 'image', 'featuresAr', 'featuresEn', 'featured', 'active']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isOptStr(data, 'serviceCode', 40) &&
+             isNonEmptyStr(data.key, 60) &&
+             isNonEmptyStr(data.category, 60) &&
+             isNonEmptyStr(data.titleAr, 160) &&
+             isNonEmptyStr(data.titleEn, 160) &&
+             data.price is number && data.price >= 0 && data.price <= 500000 &&
+             isOptStr(data, 'descAr', 1000) &&
+             isOptStr(data, 'descEn', 1000) &&
+             isOptStr(data, 'unitAr', 60) &&
+             isOptStr(data, 'unitEn', 60) &&
+             isOptStr(data, 'deliveryAr', 80) &&
+             isOptStr(data, 'deliveryEn', 80) &&
+             isOptStr(data, 'image', 300) &&
+             isOptBool(data, 'featured') &&
+             isOptBool(data, 'active');
+    }
+
+    function isValidTranslator(data) {
+      return data.keys().hasAll(['id', 'nameAr', 'nameEn', 'specialtyAr', 'languages', 'available']) &&
+             data.keys().hasOnly(['id', 'nameAr', 'nameEn', 'specialtyAr', 'specialtyEn', 'languages', 'experience', 'rating', 'available', 'ratePerPage', 'totalEarned', 'totalPaid']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.nameAr, 120) &&
+             isNonEmptyStr(data.nameEn, 120) &&
+             isNonEmptyStr(data.specialtyAr, 160) &&
+             isOptStr(data, 'specialtyEn', 160) &&
+             isNonEmptyStr(data.languages, 160) &&
+             isOptStr(data, 'experience', 80) &&
+             data.available is bool &&
+             isOptNum(data, 'rating', 0, 5) &&
+             isOptNum(data, 'ratePerPage', 0, 100000) &&
+             isOptNum(data, 'totalEarned', 0, 10000000) &&
+             isOptNum(data, 'totalPaid', 0, 10000000);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'titleAr', 'titleEn', 'category']) &&
+             data.keys().hasOnly(['id', 'titleAr', 'titleEn', 'clientAr', 'clientEn', 'category', 'volumeAr', 'volumeEn', 'summaryAr', 'summaryEn', 'year']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.titleAr, 200) &&
+             isNonEmptyStr(data.titleEn, 200) &&
+             isNonEmptyStr(data.category, 80) &&
+             isOptStr(data, 'clientAr', 160) &&
+             isOptStr(data, 'clientEn', 160) &&
+             isOptStr(data, 'volumeAr', 80) &&
+             isOptStr(data, 'volumeEn', 80) &&
+             isOptStr(data, 'summaryAr', 1000) &&
+             isOptStr(data, 'summaryEn', 1000) &&
+             isOptStr(data, 'year', 20);
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['id', 'nameAr', 'nameEn', 'addressAr', 'phone']) &&
+             data.keys().hasOnly(['id', 'nameAr', 'nameEn', 'addressAr', 'addressEn', 'phone', 'hoursAr', 'hoursEn', 'manager', 'active']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.nameAr, 140) &&
+             isNonEmptyStr(data.nameEn, 140) &&
+             isNonEmptyStr(data.addressAr, 300) &&
+             isOptStr(data, 'addressEn', 300) &&
+             isNonEmptyStr(data.phone, 40) &&
+             isOptStr(data, 'hoursAr', 120) &&
+             isOptStr(data, 'hoursEn', 120) &&
+             isOptStr(data, 'manager', 120) &&
+             isOptBool(data, 'active');
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['id', 'name', 'rating', 'comment']) &&
+             data.keys().hasOnly(['id', 'ownerUid', 'name', 'role', 'rating', 'comment', 'createdAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isOptStr(data, 'ownerUid', 128) &&
+             isNonEmptyStr(data.name, 100) &&
+             isOptStr(data, 'role', 120) &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             isNonEmptyStr(data.comment, 1000) &&
+             isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidPromoCode(data) {
+      return data.keys().hasAll(['id', 'code', 'type', 'value', 'active']) &&
+             data.keys().hasOnly(['id', 'code', 'type', 'value', 'minAmount', 'active', 'uses', 'labelAr', 'labelEn']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.code, 40) &&
+             data.type in ['percent', 'fixed'] &&
+             data.value is number && data.value >= 0 && data.value <= 100000 &&
+             isOptNum(data, 'minAmount', 0, 1000000) &&
+             data.active is bool &&
+             isOptNum(data, 'uses', 0, 1000000) &&
+             isOptStr(data, 'labelAr', 120) &&
+             isOptStr(data, 'labelEn', 120);
+    }
+
+    function isValidOrderTracking(data) {
+      return data.keys().hasAll(['trackingCode', 'title', 'stage', 'progress', 'totalAmount', 'paidAmount']) &&
+             data.keys().hasOnly(['trackingCode', 'title', 'serviceType', 'sourceLang', 'targetLang', 'stage', 'progress', 'dueDate', 'totalAmount', 'paidAmount', 'remainingAmount', 'currency', 'requiresStamp', 'translatorName', 'updatedAt']) &&
+             isNonEmptyStr(data.trackingCode, 60) &&
+             isNonEmptyStr(data.title, 200) &&
+             isValidStage(data.stage) &&
+             data.progress is number && data.progress >= 0 && data.progress <= 100 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000 &&
+             data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= 10000000 &&
+             isOptNum(data, 'remainingAmount', 0, 10000000) &&
+             isOptStr(data, 'serviceType', 80) &&
+             isOptStr(data, 'sourceLang', 40) &&
+             isOptStr(data, 'targetLang', 40) &&
+             isOptStr(data, 'dueDate', 40) &&
+             isOptStr(data, 'currency', 10) &&
+             isOptBool(data, 'requiresStamp') &&
+             isOptStr(data, 'translatorName', 120) &&
+             isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'trackingCode', 'ownerUid', 'clientName', 'title', 'stage', 'totalAmount', 'paidAmount']) &&
+             data.keys().hasOnly([
+               'id', 'trackingCode', 'clientCode', 'ownerUid', 'clientName', 'clientPhone', 'clientEmail',
+               'title', 'serviceType', 'sourceLang', 'targetLang', 'pages', 'words', 'urgency',
+               'requiresStamp', 'requiresNotary', 'stage', 'progress', 'totalAmount', 'paidAmount',
+               'currency', 'promoCode', 'discountAmount', 'translatorId', 'translatorName',
+               'branchId', 'source', 'dueDate', 'notes', 'sourceFileUrl', 'sourceFileName',
+               'sourceVisibleToClient', 'deliverableFileUrl', 'deliverableFileName',
+               'deliverableVisibleToClient', 'createdAt', 'updatedAt'
+             ]) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.trackingCode, 60) &&
+             isOptStr(data, 'clientCode', 40) &&
+             isNonEmptyStr(data.ownerUid, 128) &&
+             isNonEmptyStr(data.clientName, 140) &&
+             isNonEmptyStr(data.title, 200) &&
+             isValidStage(data.stage) &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000 &&
+             data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= 10000000 &&
+             isOptStr(data, 'clientPhone', 40) &&
+             isOptStr(data, 'clientEmail', 160) &&
+             isOptStr(data, 'serviceType', 80) &&
+             isOptStr(data, 'sourceLang', 40) &&
+             isOptStr(data, 'targetLang', 40) &&
+             isOptNum(data, 'pages', 0, 100000) &&
+             isOptNum(data, 'words', 0, 10000000) &&
+             isOptStr(data, 'urgency', 40) &&
+             isOptBool(data, 'requiresStamp') &&
+             isOptBool(data, 'requiresNotary') &&
+             isOptNum(data, 'progress', 0, 100) &&
+             isOptStr(data, 'currency', 10) &&
+             isOptStr(data, 'promoCode', 40) &&
+             isOptNum(data, 'discountAmount', 0, 1000000) &&
+             isOptStr(data, 'translatorId', 80) &&
+             isOptStr(data, 'translatorName', 120) &&
+             isOptStr(data, 'branchId', 80) &&
+             isOptStr(data, 'source', 40) &&
+             isOptStr(data, 'dueDate', 40) &&
+             isOptStr(data, 'notes', 2000) &&
+             isOptStr(data, 'sourceFileUrl', 500) &&
+             isOptStr(data, 'sourceFileName', 200) &&
+             isOptBool(data, 'sourceVisibleToClient') &&
+             isOptStr(data, 'deliverableFileUrl', 500) &&
+             isOptStr(data, 'deliverableFileName', 200) &&
+             isOptBool(data, 'deliverableVisibleToClient') &&
+             isOptStr(data, 'createdAt', 60) &&
+             isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidQuote(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'clientName', 'serviceType', 'estimatedTotal', 'status']) &&
+             data.keys().hasOnly([
+               'id', 'quoteCode', 'ownerUid', 'clientName', 'clientPhone', 'clientEmail',
+               'serviceType', 'sourceLang', 'targetLang', 'pages', 'words',
+               'urgency', 'requiresStamp', 'estimatedTotal', 'currency', 'notes', 'status', 'createdAt'
+             ]) &&
+             isNonEmptyStr(data.id, 80) &&
+             isOptStr(data, 'quoteCode', 40) &&
+             isNonEmptyStr(data.ownerUid, 128) &&
+             isNonEmptyStr(data.clientName, 140) &&
+             isNonEmptyStr(data.serviceType, 80) &&
+             data.estimatedTotal is number && data.estimatedTotal >= 0 && data.estimatedTotal <= 10000000 &&
+             data.status in ['pending', 'converted', 'archived'] &&
+             isOptStr(data, 'clientPhone', 40) &&
+             isOptStr(data, 'clientEmail', 160) &&
+             isOptStr(data, 'sourceLang', 40) &&
+             isOptStr(data, 'targetLang', 40) &&
+             isOptNum(data, 'pages', 0, 100000) &&
+             isOptNum(data, 'words', 0, 10000000) &&
+             isOptStr(data, 'urgency', 40) &&
+             isOptBool(data, 'requiresStamp') &&
+             isOptStr(data, 'currency', 10) &&
+             isOptStr(data, 'notes', 2000) &&
+             isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidClient(data) {
+      return data.keys().hasAll(['id', 'name', 'type']) &&
+             data.keys().hasOnly(['id', 'clientCode', 'ownerUid', 'name', 'phone', 'email', 'type', 'vip', 'archived', 'archivedAt', 'totalOrders', 'totalSpent', 'notes', 'documents', 'createdAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isOptStr(data, 'clientCode', 40) &&
+             isOptStr(data, 'ownerUid', 128) &&
+             isNonEmptyStr(data.name, 140) &&
+             data.type in ['individual', 'company'] &&
+             isOptStr(data, 'phone', 40) &&
+             isOptStr(data, 'email', 160) &&
+             isOptBool(data, 'vip') &&
+             isOptBool(data, 'archived') &&
+             isOptStr(data, 'archivedAt', 60) &&
+             isOptNum(data, 'totalOrders', 0, 100000) &&
+             isOptNum(data, 'totalSpent', 0, 100000000) &&
+             isOptStr(data, 'notes', 2000) &&
+             (!('documents' in data) || data.documents is list) &&
+             isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidPaymentLink(data) {
+      return data.keys().hasAll(['id', 'orderCode', 'title', 'amount', 'currency', 'status']) &&
+             data.keys().hasOnly(['id', 'orderId', 'orderCode', 'title', 'amount', 'currency', 'status', 'gateway', 'reference', 'verificationCode', 'promoCode', 'discountAmount', 'createdAt', 'paidAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isOptStr(data, 'orderId', 80) &&
+             isNonEmptyStr(data.orderCode, 60) &&
+             isNonEmptyStr(data.title, 200) &&
+             data.amount is number && data.amount >= 0 && data.amount <= 10000000 &&
+             isNonEmptyStr(data.currency, 10) &&
+             data.status in ['pending', 'paid', 'expired'] &&
+             isOptStr(data, 'gateway', 40) &&
+             isOptStr(data, 'reference', 120) &&
+             isOptStr(data, 'verificationCode', 120) &&
+             isOptStr(data, 'promoCode', 40) &&
+             isOptNum(data, 'discountAmount', 0, 1000000) &&
+             isOptStr(data, 'createdAt', 60) &&
+             isOptStr(data, 'paidAt', 60);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'type', 'category', 'amount', 'description', 'date']) &&
+             data.keys().hasOnly(['id', 'type', 'category', 'amount', 'currency', 'method', 'orderCode', 'description', 'date', 'createdBy']) &&
+             isNonEmptyStr(data.id, 80) &&
+             data.type in ['income', 'expense'] &&
+             isNonEmptyStr(data.category, 80) &&
+             data.amount is number && data.amount >= 0 && data.amount <= 100000000 &&
+             isNonEmptyStr(data.description, 400) &&
+             isNonEmptyStr(data.date, 40) &&
+             isOptStr(data, 'currency', 10) &&
+             isOptStr(data, 'method', 60) &&
+             isOptStr(data, 'orderCode', 60) &&
+             isOptStr(data, 'createdBy', 128);
+    }
+
+    function isValidInventory(data) {
+      return data.keys().hasAll(['id', 'nameAr', 'quantity', 'minStock']) &&
+             data.keys().hasOnly(['id', 'nameAr', 'nameEn', 'branchId', 'quantity', 'minStock', 'unit', 'updatedAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.nameAr, 160) &&
+             isOptStr(data, 'nameEn', 160) &&
+             isOptStr(data, 'branchId', 80) &&
+             data.quantity is number && data.quantity >= 0 && data.quantity <= 1000000 &&
+             data.minStock is number && data.minStock >= 0 && data.minStock <= 1000000 &&
+             isOptStr(data, 'unit', 40) &&
+             isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'staffUid', 'staffName', 'date', 'checkIn', 'status']) &&
+             data.keys().hasOnly([
+               'id', 'staffUid', 'staffName', 'branchId', 'branchName', 'date', 'checkIn', 'checkOut',
+               'status', 'isLate', 'locationVerified', 'offSiteAlert', 'checkInLat', 'checkInLng',
+               'checkInAccuracy', 'distanceMeters', 'allowedRadiusMeters', 'checkOutLat', 'checkOutLng',
+               'checkOutDistanceMeters', 'checkOutLocationVerified', 'notes'
+             ]) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.staffUid, 128) &&
+             isNonEmptyStr(data.staffName, 140) &&
+             isOptStr(data, 'branchId', 80) &&
+             isOptStr(data, 'branchName', 120) &&
+             isNonEmptyStr(data.date, 20) &&
+             isNonEmptyStr(data.checkIn, 40) &&
+             isOptStr(data, 'checkOut', 40) &&
+             data.status in ['present', 'late', 'off_site', 'checked_out'] &&
+             isOptBool(data, 'isLate') &&
+             isOptBool(data, 'locationVerified') &&
+             isOptBool(data, 'offSiteAlert') &&
+             isOptNum(data, 'checkInLat', -90, 90) &&
+             isOptNum(data, 'checkInLng', -180, 180) &&
+             isOptNum(data, 'checkInAccuracy', 0, 100000) &&
+             isOptNum(data, 'distanceMeters', 0, 25000000) &&
+             isOptNum(data, 'allowedRadiusMeters', 10, 50000) &&
+             isOptNum(data, 'checkOutLat', -90, 90) &&
+             isOptNum(data, 'checkOutLng', -180, 180) &&
+             isOptNum(data, 'checkOutDistanceMeters', 0, 25000000) &&
+             isOptBool(data, 'checkOutLocationVerified') &&
+             isOptStr(data, 'notes', 400);
+    }
+
+    function isValidApproval(data) {
+      return data.keys().hasAll(['id', 'requesterUid', 'requesterName', 'actionType', 'summary', 'status']) &&
+             data.keys().hasOnly(['id', 'requesterUid', 'requesterName', 'actionType', 'targetCollection', 'targetId', 'summary', 'payload', 'status', 'reviewedBy', 'createdAt', 'reviewedAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.requesterUid, 128) &&
+             isNonEmptyStr(data.requesterName, 140) &&
+             isNonEmptyStr(data.actionType, 80) &&
+             isOptStr(data, 'targetCollection', 60) &&
+             isOptStr(data, 'targetId', 80) &&
+             isNonEmptyStr(data.summary, 400) &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             isOptStr(data, 'reviewedBy', 140) &&
+             isOptStr(data, 'createdAt', 60) &&
+             isOptStr(data, 'reviewedAt', 60);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorName', 'action', 'entity']) &&
+             data.keys().hasOnly(['id', 'actorUid', 'actorName', 'action', 'entity', 'details', 'createdAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.actorUid, 128) &&
+             isNonEmptyStr(data.actorName, 140) &&
+             isNonEmptyStr(data.action, 80) &&
+             isNonEmptyStr(data.entity, 80) &&
+             isOptStr(data, 'details', 600) &&
+             isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'targetUid', 'title', 'message', 'isRead']) &&
+             data.keys().hasOnly(['id', 'targetUid', 'title', 'message', 'kind', 'isRead', 'createdAt']) &&
+             isNonEmptyStr(data.id, 80) &&
+             isNonEmptyStr(data.targetUid, 128) &&
+             isNonEmptyStr(data.title, 160) &&
+             isNonEmptyStr(data.message, 600) &&
+             isOptStr(data, 'kind', 40) &&
+             data.isRead is bool &&
+             isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidRoleGrant(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'name']) &&
+             data.keys().hasOnly(['uid', 'email', 'name', 'title', 'branchId', 'grantedAt']) &&
+             data.uid == uid &&
+             isNonEmptyStr(data.email, 160) &&
+             isNonEmptyStr(data.name, 140) &&
+             isOptStr(data, 'title', 100) &&
+             isOptStr(data, 'branchId', 80) &&
+             isOptStr(data, 'grantedAt', 60);
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email']) &&
+             data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'updatedAt']) &&
+             data.uid == uid &&
+             isNonEmptyStr(data.displayName, 140) &&
+             isNonEmptyStr(data.email, 160) &&
+             isOptStr(data, 'phone', 40) &&
+             isOptStr(data, 'updatedAt', 60);
+    }
+
+    // ------------------------------------------------------------------
+    // Public Catalog & CMS Collections
+    // ------------------------------------------------------------------
+    match /publicConfig/{docId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(docId) && isValidPublicConfig(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(serviceId) && isValidService(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /translators/{translatorId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(translatorId) && isValidTranslator(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(projectId) && isValidProject(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /branches/{branchId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(branchId) && isValidBranch(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /promoCodes/{promoId} {
+      allow get, list: if true;
+      allow create, update: if isSuperAdmin() && isValidId(promoId) && isValidPromoCode(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isValidId(testimonialId) && isValidTestimonial(request.resource.data) &&
+                       request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isSuperAdmin() && isValidTestimonial(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // PII-Free Public Order Tracking (get by exact code only, NO list)
+    // ------------------------------------------------------------------
+    match /orderTracking/{trackingCode} {
+      allow get: if isValidId(trackingCode);
+      allow list: if isStaff();
+      allow create: if (isStaff() || isSignedIn()) && isValidId(trackingCode) &&
+                       isValidOrderTracking(request.resource.data) &&
+                       request.resource.data.trackingCode == trackingCode;
+      allow update: if isStaff() && isValidOrderTracking(request.resource.data) &&
+                       request.resource.data.trackingCode == resource.data.trackingCode;
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Orders (Private PII + Operational Workflow)
+    // ------------------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isStaff() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isStaff() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(orderId) && isValidOrder(request.resource.data) && (
+        isStaff() || (
+          isSignedIn() &&
+          request.resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.stage == 'new' &&
+          request.resource.data.paidAmount == 0
+        )
+      );
+      allow update: if isValidOrder(request.resource.data) && (
+        isSuperAdmin() ||
+        (
+          isStaff() &&
+          resource.data.stage != 'delivered' &&
+          request.resource.data.ownerUid == resource.data.ownerUid &&
+          request.resource.data.trackingCode == resource.data.trackingCode
+        ) ||
+        (
+          isSignedIn() &&
+          resource.data.ownerUid == request.auth.uid &&
+          resource.data.stage != 'delivered' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sourceFileUrl', 'sourceFileName', 'notes', 'updatedAt'])
+        )
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Quotes Queue
+    // ------------------------------------------------------------------
+    match /quotes/{quoteId} {
+      allow get: if isStaff() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isStaff() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(quoteId) && isValidQuote(request.resource.data) &&
+                       (isStaff() || (request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending'));
+      allow update: if isStaff() && isValidQuote(request.resource.data) &&
+                       request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // CRM Clients
+    // ------------------------------------------------------------------
+    match /clients/{clientId} {
+      allow get: if isStaff() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isStaff();
+      allow create: if isStaff() && isValidId(clientId) && isValidClient(request.resource.data);
+      allow update: if isStaff() && isValidClient(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Hosted Payment Links
+    // ------------------------------------------------------------------
+    match /paymentLinks/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if isStaff();
+      allow create: if isStaff() && isValidId(linkId) && isValidPaymentLink(request.resource.data) &&
+                       request.resource.data.status == 'pending';
+      // Only trusted staff/server workflows may settle a payment link.
+      // Client-generated verification codes are not proof of payment.
+      // Settlement is a Super Admin action after independent payment verification.
+      allow update: if isSuperAdmin() && isValidPaymentLink(request.resource.data) &&
+                       request.resource.data.id == resource.data.id &&
+                       request.resource.data.orderCode == resource.data.orderCode &&
+                       request.resource.data.amount == resource.data.amount &&
+                       request.resource.data.currency == resource.data.currency;
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Finance, Inventory, Attendance, Approvals, Audit, Notifications
+    // ------------------------------------------------------------------
+    match /transactions/{txId} {
+      allow get, list: if isStaff();
+      allow create: if isStaff() && isValidId(txId) && isValidTransaction(request.resource.data);
+      allow update: if isSuperAdmin() && isValidTransaction(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /inventory/{itemId} {
+      allow get, list: if isStaff();
+      allow create, update: if isStaff() && isValidId(itemId) && isValidInventory(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /attendance/{attId} {
+      allow get, list: if isStaff();
+      allow create: if isStaff() && isValidId(attId) && isValidAttendance(request.resource.data) &&
+                       (isSuperAdmin() || request.resource.data.staffUid == request.auth.uid);
+      allow update: if isStaff() && isValidAttendance(request.resource.data) && (
+                       isSuperAdmin() || (
+                         resource.data.staffUid == request.auth.uid &&
+                         request.resource.data.staffUid == resource.data.staffUid &&
+                         request.resource.data.id == resource.data.id &&
+                         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                           'checkOut', 'status', 'checkOutLat', 'checkOutLng',
+                           'checkOutDistanceMeters', 'checkOutLocationVerified', 'notes'
+                         ])
+                       )
+                     );
+      allow delete: if isSuperAdmin();
+    }
+
+    match /approvals/{approvalId} {
+      allow get: if isSuperAdmin() || (isStaff() && resource.data.requesterUid == request.auth.uid);
+      allow list: if isSuperAdmin() || (isStaff() && resource.data.requesterUid == request.auth.uid);
+      allow create: if isStaff() && isValidId(approvalId) && isValidApproval(request.resource.data) &&
+                       request.resource.data.requesterUid == request.auth.uid &&
+                       request.resource.data.status == 'pending';
+      allow update: if isSuperAdmin() && isValidApproval(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow get, list: if isStaff();
+      allow create: if isStaff() && isValidId(logId) && isValidAuditLog(request.resource.data) &&
+                       request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notifId} {
+      allow get, list: if isSuperAdmin() || (isSignedIn() && (resource.data.targetUid == 'ALL' || resource.data.targetUid == request.auth.uid));
+      allow create: if isStaff() && isValidId(notifId) && isValidNotification(request.resource.data);
+      allow update: if isValidNotification(request.resource.data) && (
+        isSuperAdmin() ||
+        (
+          isSignedIn() &&
+          (resource.data.targetUid == 'ALL' || resource.data.targetUid == request.auth.uid) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+        )
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // RBAC Role Collections & User Profiles
+    // ------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && isValidId(uid) && isValidRoleGrant(request.resource.data, uid);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /staff/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && isValidId(uid) && isValidRoleGrant(request.resource.data, uid);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update: if isSignedIn() && request.auth.uid == uid && isValidId(uid) && isValidUserProfile(request.resource.data, uid);
+      allow delete: if isSuperAdmin();
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+  }
+}

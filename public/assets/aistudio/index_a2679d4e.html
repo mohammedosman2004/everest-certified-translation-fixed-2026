@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVEREST | Certified Translation &amp; Global Language Services</title>
+  <meta name="description" content="EVEREST Certified Translation — Official embassy, legal, medical, technical, and corporate translation services with instant pricing, live order tracking, and client portal." />
+  <link rel="icon" type="image/png" href="assets/everest-logo-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#051121" />
+  <meta property="og:image" content="assets/everest-logo-full.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="app-body">
+
+  <!-- ================= EXECUTIVE STICKY NAVBAR ================= -->
+  <header class="site-navbar">
+    <div class="navbar-inner">
+      <div class="brand-cluster" onclick="setTab('home')">
+        <img src="assets/everest-logo-icon.png" alt="EVEREST Crest" />
+        <div>
+          <span class="brand-title">EVEREST</span>
+          <span class="brand-sub" data-ar="مؤسسة الترجمة المعتمدة العالمية" data-en="Global Certified Translation">مؤسسة الترجمة المعتمدة العالمية</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <button type="button" data-tab="home" class="active" onclick="setTab('home')" data-ar="الرئيسية" data-en="Home">الرئيسية</button>
+        <button type="button" data-tab="services" onclick="setTab('services')" data-ar="الخدمات" data-en="Services">الخدمات</button>
+        <button type="button" data-tab="portal" onclick="setTab('portal')" data-ar="بوابة العميل" data-en="Client Portal">بوابة العميل</button>
+        <button type="button" data-tab="team" onclick="setTab('team')" data-ar="فريقنا" data-en="Linguists">فريقنا</button>
+        <button type="button" data-tab="projects" onclick="setTab('projects')" data-ar="أعمالنا" data-en="Case Studies">أعمالنا</button>
+        <button type="button" data-tab="about" onclick="setTab('about')" data-ar="الفروع والتواصل" data-en="Branches & About">الفروع والتواصل</button>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="pay.html" class="btn btn-primary btn-sm" data-ar="الدفع السريع 💳" data-en="Pay Online 💳">الدفع السريع 💳</a>
+        <div class="language-switch" aria-label="Language Switcher">
+          <button type="button" class="active" id="langBtnAr" onclick="setSiteLanguage('ar')">عربي</button>
+          <button type="button" id="langBtnEn" onclick="setSiteLanguage('en')">EN</button>
+        </div>
+        <button type="button" class="icon-circle-btn" onclick="openNotificationsDialog()" title="الإشعارات" aria-label="Notifications">
+          🔔<span class="notif-badge" id="notifCountBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="icon-circle-btn" onclick="openAccountOrAuth()" title="حساب العميل" id="topUserBtn" aria-label="Account">👤</button>
+        <a href="admin.html" class="btn btn-gold btn-sm" data-ar="إدارة المؤسسة ⚙" data-en="Admin OS ⚙">إدارة المؤسسة ⚙</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 1. HOME VIEW ================= -->
+  <section class="view active" id="view-home">
+    <div class="hero-section">
+      <canvas class="everest-bg-canvas" data-everest-bg data-anchor="#heroEmblem"></canvas>
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-eyebrow" data-ar="مؤسسة إيفرست الدولية للترجمة المعتمدة · +32 لغة · 4 فروع" data-en="EVEREST GLOBAL CERTIFIED TRANSLATION · 32+ LANGUAGES · 4 BRANCHES">مؤسسة إيفرست الدولية للترجمة المعتمدة · +32 لغة · 4 فروع</div>
+            <h1 id="heroTitle" data-ar="نقرّب المعاني، وننقل وثائقك إلى العالم بدقة واعتماد دولي" data-en="Precision Certified Translation Built for Global Standards">نقرّب المعاني، وننقل وثائقك إلى العالم بدقة واعتماد دولي</h1>
+            <p class="hero-lead" id="heroLead" data-ar="ترجمة قانونية، طبية، تقنية، ووثائق سفارات معتمدة ومختومة، مع روابط دفع إلكتروني فورية (Paymob / فوري / Stripe)، خصومات المحترفين والشركات، وتتبع لحظي." data-en="Embassy-certified legal, medical, technical, and corporate translations backed by instant online payment links, pro volume discounts, and live 6-stage tracking.">ترجمة قانونية، طبية، تقنية، ووثائق سفارات معتمدة ومختومة، مع روابط دفع إلكتروني فورية (Paymob / فوري / Stripe)، خصومات المحترفين والشركات، وتتبع لحظي.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="scrollToCalculator()" data-ar="احسب التكلفة وكود الخصم +" data-en="Instant Quote & Promo +">احسب التكلفة وكود الخصم +</button>
+              <button type="button" class="btn btn-white" onclick="openQuickOrderModal()" data-ar="ارفع مستندك وادفع أونلاين 📄" data-en="Upload & Pay Online 📄">ارفع مستندك وادفع أونلاين 📄</button>
+              <a href="pay.html" class="btn btn-glass" data-ar="بوابة الدفع الفوري 💳" data-en="Instant Checkout 💳">بوابة الدفع الفوري 💳</a>
+            </div>
+            <div class="hero-trust-row">
+              <span><i>✓</i> <span data-ar="اعتماد السفارات والوزارات" data-en="Embassy & Ministry Accepted">اعتماد السفارات والوزارات</span></span>
+              <span><i>✓</i> <span data-ar="كود خصم المحترفين: EVEREST15" data-en="Pro Promo Code: EVEREST15">كود خصم المحترفين: EVEREST15</span></span>
+              <span><i>✓</i> <span data-ar="دفع إلكتروني آمن 3DS" data-en="3DS Secure Payment API">دفع إلكتروني آمن 3DS</span></span>
+            </div>
+          </div>
+
+          <div class="hero-visual-card">
+            <div class="hero-emblem" id="heroEmblem" title="EVEREST Global Certified Translation">
+              <div class="crest-img-wrap"><img src="assets/everest-logo-icon.png" alt="EVEREST Royal Emblem" /></div>
+            </div>
+            <strong style="font-size:1.12rem;letter-spacing:1.6px;display:block;color:#fff;">EVEREST</strong>
+            <small style="color:#e6c57a;display:block;margin-top:3px;font-weight:800;letter-spacing:0.6px;" data-ar="GLOBAL CERTIFIED TRANSLATION" data-en="GLOBAL CERTIFIED TRANSLATION">GLOBAL CERTIFIED TRANSLATION</small>
+            <div style="margin-top:10px;">
+              <button type="button" class="motion-toggle-btn" data-motion-toggle onclick="window.EverestMotion?.toggleMotion()">✦ الخلفية المتحركة: تعمل</button>
+            </div>
+            <div class="hero-metrics-mini">
+              <div><strong>+32</strong><small data-ar="لغة معتمدة" data-en="Languages">لغة معتمدة</small></div>
+              <div><strong>99.8%</strong><small data-ar="دقة واعتماد" data-en="Acceptance">دقة واعتماد</small></div>
+              <div><strong>8h</strong><small data-ar="تسليم عاجل" data-en="Urgent SLA">تسليم عاجل</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instant Live Order Tracker Dock -->
+    <div class="container">
+      <div class="tracker-dock" id="trackerSection">
+        <form class="tracker-form" onsubmit="handleTrackOrder(event)">
+          <div class="tracker-label">
+            <div class="tracker-icon">🔎</div>
+            <div>
+              <strong style="display:block;font-size:0.95rem;color:var(--navy-900);" data-ar="تتبع حالة طلبك لحظياً" data-en="Live Order Tracker">تتبع حالة طلبك لحظياً</strong>
+              <small style="color:var(--muted);font-size:0.76rem;" data-ar="أدخل رقم الفاتورة أو التتبع" data-en="Enter your tracking code">أدخل رقم الفاتورة أو التتبع</small>
+            </div>
+          </div>
+          <div class="tracker-input-wrap">
+            <input type="text" id="trackCodeInput" placeholder="EV-2026-1001" aria-label="Tracking Code" />
+            <button type="submit" class="btn btn-navy" data-ar="تتبع الطلب" data-en="Track">تتبع الطلب</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <small style="color:var(--muted);font-weight:700;" data-ar="جرّب:" data-en="Try:">جرّب:</small>
+            <button type="button" class="btn btn-soft btn-xs" onclick="quickTrack('EV-2026-1001')">EV-2026-1001</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="quickTrack('EV-2026-1004')">EV-2026-1004</button>
+            <button type="button" class="btn btn-soft btn-xs" onclick="quickTrack('EV-2026-1005')">EV-2026-1005</button>
+          </div>
+        </form>
+        <div id="trackerResultArea" class="tracker-result" style="display:none;"></div>
+      </div>
+
+      <!-- Dynamic Statistics -->
+      <div class="stats-grid" id="homeStatsGrid"></div>
+
+      <!-- Workflow Process -->
+      <div class="sec-head">
+        <span class="sec-eyebrow" data-ar="مسار الجودة المعتمد" data-en="QUALITY WORKFLOW">مسار الجودة المعتمد</span>
+        <h2 data-ar="أربع خطوات واضحة من الاستلام حتى الختم الرسمي" data-en="Four Transparent Steps from Intake to Certified Seal">أربع خطوات واضحة من الاستلام حتى الختم الرسمي</h2>
+        <p data-ar="سواء زرت مقرنا أو رفعت ملفاتك أونلاين، يمر كل مستند بمنظومة ضبط جودة دقيقة." data-en="Whether at our office desk or online, every file follows an audited ISO-grade workflow.">سواء زرت مقرنا أو رفعت ملفاتك أونلاين، يمر كل مستند بمنظومة ضبط جودة دقيقة.</p>
+      </div>
+      <div class="process-grid">
+        <article class="process-card"><div class="process-num">01</div><h3 data-ar="استلام وتحليل المستند" data-en="Intake & Word Analysis">استلام وتحليل المستند</h3><p data-ar="تحديد زوج اللغات، عدد الصفحات أو الكلمات، ومستوى الاعتماد المطلوب وإصدار رقم التتبع فوراً." data-en="Confirm language pair, word/page count, and certification needs with an instant tracking code.">تحديد زوج اللغات، عدد الصفحات أو الكلمات، ومستوى الاعتماد المطلوب وإصدار رقم التتبع فوراً.</p></article>
+        <article class="process-card"><div class="process-num">02</div><h3 data-ar="إسناد لمترجم متخصص" data-en="Specialist Assignment">إسناد لمترجم متخصص</h3><p data-ar="يُحال المستند لمترجم متخصص في مجاله (قانوني، طبي، تقني، أو دبلوماسي) وفق مسرد موحد." data-en="Assigned to a domain-certified linguist using consistent sector glossaries.">يُحال المستند لمترجم متخصص في مجاله (قانوني، طبي، تقني، أو دبلوماسي) وفق مسرد موحد.</p></article>
+        <article class="process-card"><div class="process-num">03</div><h3 data-ar="مراجعة لغوية مزدوجة" data-en="Dual Linguistic QA">مراجعة لغوية مزدوجة</h3><p data-ar="تدقيق الأسماء والأرقام والمصطلحات ومطابقة التنسيق مع النسخة الأصلية قبل الاعتماد." data-en="Secondary proofreader verifies names, figures, terminology, and mirror formatting.">تدقيق الأسماء والأرقام والمصطلحات ومطابقة التنسيق مع النسخة الأصلية قبل الاعتماد.</p></article>
+        <article class="process-card"><div class="process-num">04</div><h3 data-ar="الختم والتسليم المرن" data-en="Seal & Flexible Delivery">الختم والتسليم المرن</h3><p data-ar="استلم نسختك الرقمية المختومة عبر البوابة أو النسخة الورقية من المقر أو عبر الشحن السريع." data-en="Download your certified copy from the portal or collect stamped hardcopies from our office.">استلم نسختك الرقمية المختومة عبر البوابة أو النسخة الورقية من المقر أو عبر الشحن السريع.</p></article>
+      </div>
+
+      <!-- Instant Dynamic Quote Calculator -->
+      <div class="sec-head" id="calculatorAnchor">
+        <span class="sec-eyebrow" data-ar="التسعير الذكي الفوري" data-en="LIVE SMART ESTIMATOR">التسعير الذكي الفوري</span>
+        <h2 data-ar="احسب تكلفة ترجمتك بدقة خلال ثوانٍ" data-en="Calculate Your Translation Cost in Seconds">احسب تكلفة ترجمتك بدقة خلال ثوانٍ</h2>
+        <p data-ar="الأسعار مرتبطة مباشرة بلائحة التسعير المعتمدة في المكتب مع إمكانية التبديل بين الكلمات والصفحات والعملات." data-en="Rates sync directly with our official pricing matrix — switch seamlessly between words, pages, and currencies.">الأسعار مرتبطة مباشرة بلائحة التسعير المعتمدة في المكتب مع إمكانية التبديل بين الكلمات والصفحات والعملات.</p>
+      </div>
+
+      <div class="quote-grid">
+        <div class="quote-form">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="unit-toggle" role="group" aria-label="Unit Mode">
+              <button type="button" id="unitWordsBtn" class="active" onclick="setCalcUnit('words')" data-ar="بالكلمة" data-en="By Words">بالكلمة</button>
+              <button type="button" id="unitPagesBtn" onclick="setCalcUnit('pages')" data-ar="بالصفحة (250 كلمة)" data-en="By Pages (250w)">بالصفحة (250 كلمة)</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label class="field-label" for="quoteCurrency" style="margin:0;" data-ar="العملة:" data-en="Currency:">العملة:</label>
+              <select class="field-input" id="quoteCurrency" style="width:auto;margin:0;padding:6px 12px;" onchange="calculateQuote()">
+                <option value="EGP">EGP (ج.م)</option>
+                <option value="USD">USD ($)</option>
+                <option value="SAR">SAR (ر.س)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="quoteService" data-ar="نوع الخدمة" data-en="Service Type">نوع الخدمة</label>
+              <select class="field-input" id="quoteService" onchange="calculateQuote()"></select>
+            </div>
+            <div>
+              <label class="field-label" for="quoteUrgency" data-ar="سرعة التسليم" data-en="Turnaround Speed">سرعة التسليم</label>
+              <select class="field-input" id="quoteUrgency" onchange="calculateQuote()">
+                <option value="standard" data-ar="عادي (2-3 أيام عمل)" data-en="Standard (2-3 Business Days)">عادي (2-3 أيام عمل)</option>
+                <option value="express" data-ar="سريع (خلال 24 ساعة)" data-en="Express (Within 24 Hours)">سريع (خلال 24 ساعة)</option>
+                <option value="urgent" data-ar="عاجل (خلال 8 ساعات)" data-en="Urgent (Within 8 Hours)">عاجل (خلال 8 ساعات)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label class="field-label" id="quoteAmountLabel" for="quoteAmount" data-ar="عدد الكلمات التقريبي" data-en="Estimated Word Count">عدد الكلمات التقريبي</label>
+              <input class="field-input" type="number" min="100" step="50" id="quoteAmount" value="500" oninput="calculateQuote()" />
+            </div>
+            <div>
+              <label class="field-label" for="quoteFrom" data-ar="لغة المصدر (من)" data-en="Source Language">لغة المصدر (من)</label>
+              <select class="field-input" id="quoteFrom" onchange="calculateQuote()"></select>
+            </div>
+            <div>
+              <label class="field-label" for="quoteTo" data-ar="لغة الهدف (إلى)" data-en="Target Language">لغة الهدف (إلى)</label>
+              <select class="field-input" id="quoteTo" onchange="calculateQuote()"></select>
+            </div>
+          </div>
+
+          <div class="addon-checks">
+            <label class="addon-check">
+              <input type="checkbox" id="quoteStamp" checked onchange="calculateQuote()" />
+              <span id="stampCheckLabel" data-ar="ختم الاعتماد الرسمي للسفارات" data-en="Official Embassy Certification Seal">ختم الاعتماد الرسمي للسفارات</span>
+            </label>
+            <label class="addon-check">
+              <input type="checkbox" id="quoteNotary" onchange="calculateQuote()" />
+              <span id="notaryCheckLabel" data-ar="تجهيز لتصديق الشهر العقاري / الخارجية" data-en="Notarization / MFA Prep">تجهيز لتصديق الشهر العقاري / الخارجية</span>
+            </label>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <label class="field-label" for="quotePromoInput" data-ar="كود خصم المحترفين (جرّب: EVEREST15 أو VIP20 أو PRO150)" data-en="Pro Promo Code (Try: EVEREST15, VIP20, PRO150)">كود خصم المحترفين (جرّب: EVEREST15 أو VIP20 أو PRO150)</label>
+            <div class="promo-row">
+              <input class="field-input" id="quotePromoInput" placeholder="EVEREST15" />
+              <button type="button" class="btn btn-navy btn-sm" onclick="applyCalcPromo()" data-ar="تطبيق الخصم 🏷️" data-en="Apply 🏷️">تطبيق الخصم 🏷️</button>
+            </div>
+            <div id="calcPromoFeedback"></div>
+          </div>
+        </div>
+
+        <aside class="quote-summary">
+          <div>
+            <small style="color:#94b8d7;font-weight:700;" data-ar="التقدير الفوري للتكلفة" data-en="Instant Estimated Total">التقدير الفوري للتكلفة</small>
+            <div class="quote-price" id="quotePrice">625 ج.م</div>
+            <div style="font-size:0.82rem;color:#7dd3fc;font-weight:700;" id="quoteDeadline"></div>
+            <div class="quote-breakdown" id="quoteBreakdown"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px;">
+            <button type="button" class="btn btn-white" onclick="openQuickOrderModal(true)" data-ar="تأكيد الطلب ورفع الملف الآن ←" data-en="Confirm Order & Upload File →">تأكيد الطلب ورفع الملف الآن ←</button>
+            <button type="button" class="btn btn-glass" onclick="openQuoteRequestModal()" data-ar="طلب عرض سعر رسمي للشركات 🧾" data-en="Request Formal Quote 🧾">طلب عرض سعر رسمي للشركات 🧾</button>
+            <button type="button" class="btn btn-green" onclick="sendQuoteViaWhatsApp()" data-ar="إرسال التفاصيل عبر واتساب 💬" data-en="Send via WhatsApp 💬">إرسال التفاصيل عبر واتساب 💬</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Flagship Services -->
+      <div class="sec-head" id="homeServicesAnchor">
+        <span class="sec-eyebrow" data-ar="خدماتنا المتخصصة" data-en="SPECIALIZED SERVICES">خدماتنا المتخصصة</span>
+        <h2 data-ar="حلول لغوية معتمدة للأفراد والشركات" data-en="Accredited Language Solutions for Individuals & Enterprises">حلول لغوية معتمدة للأفراد والشركات</h2>
+        <p data-ar="اختر تخصص مستندك للتعرف على تفاصيل الاعتماد والمدة الزمنية والأسعار." data-en="Explore our specialized translation tracks with transparent turnaround times.">اختر تخصص مستندك للتعرف على تفاصيل الاعتماد والمدة الزمنية والأسعار.</p>
+      </div>
+      <div class="cards-grid" id="homeServicesGrid"></div>
+      <div style="text-align:center;margin-top:22px;">
+        <button type="button" class="btn btn-outline" onclick="setTab('services')" data-ar="عرض جميع الخدمات والأسعار ←" data-en="View All Services & Rates →">عرض جميع الخدمات والأسعار ←</button>
+      </div>
+
+      <!-- Industries -->
+      <div class="sec-head">
+        <span class="sec-eyebrow" data-ar="القطاعات المخدومة" data-en="INDUSTRIES WE SERVE">القطاعات المخدومة</span>
+        <h2 data-ar="خبرة متعمقة في القطاعات الحساسة" data-en="Deep Subject-Matter Expertise">خبرة متعمقة في القطاعات الحساسة</h2>
+      </div>
+      <div class="sector-grid">
+        <article class="sector-card"><div class="sector-icon">⚖️</div><strong data-ar="القانون والمحاماة" data-en="Legal & Arbitration">القانون والمحاماة</strong><p data-ar="عقود التأسيس، التوكيلات، الأحكام القضائية، ومذكرات التحكيم الدولي." data-en="Corporate deeds, POAs, court rulings, and international arbitration briefs.">عقود التأسيس، التوكيلات، الأحكام القضائية، ومذكرات التحكيم الدولي.</p></article>
+        <article class="sector-card"><div class="sector-icon">🩺</div><strong data-ar="الطب والرعاية الصحية" data-en="Medical & Pharma">الطب والرعاية الصحية</strong><p data-ar="التقارير السريرية، الفحوصات، النشرات الدوائية، وملفات العلاج بالخارج." data-en="Clinical reports, diagnostics, pharmaceutical dossiers, and overseas treatment files.">التقارير السريرية، الفحوصات، النشرات الدوائية، وملفات العلاج بالخارج.</p></article>
+        <article class="sector-card"><div class="sector-icon">✈️</div><strong data-ar="السفر والهجرة والسفارات" data-en="Embassies & Visas">السفر والهجرة والسفارات</strong><p data-ar="شهادات الميلاد والزواج، السجل التجاري، كشوف الحسابات، وملفات التأشيرات." data-en="Civil certificates, commercial registries, bank statements, and visa bundles.">شهادات الميلاد والزواج، السجل التجاري، كشوف الحسابات، وملفات التأشيرات.</p></article>
+        <article class="sector-card"><div class="sector-icon">⚙️</div><strong data-ar="التقنية والبرمجيات" data-en="Tech & Software">التقنية والبرمجيات</strong><p data-ar="توطين التطبيقات والمواقع، الأدلة الهندسية، ومواصفات التشغيل." data-en="App & web localization, engineering manuals, and technical specs.">توطين التطبيقات والمواقع، الأدلة الهندسية، ومواصفات التشغيل.</p></article>
+        <article class="sector-card"><div class="sector-icon">💼</div><strong data-ar="المال والأعمال" data-en="Finance & Banking">المال والأعمال</strong><p data-ar="القوائم المالية IFRS، دراسات الجدوى، المناقصات، وتقارير المراجعة." data-en="IFRS financial statements, feasibility studies, tenders, and audit reports.">القوائم المالية IFRS، دراسات الجدوى، المناقصات، وتقارير المراجعة.</p></article>
+        <article class="sector-card"><div class="sector-icon">🎓</div><strong data-ar="التعليم والأبحاث" data-en="Academic & Research">التعليم والأبحاث</strong><p data-ar="شهادات التخرج، بيانات الدرجات، الأوراق البحثية، ورسائل الدراسات العليا." data-en="Diplomas, transcripts, peer-reviewed papers, and postgraduate theses.">شهادات التخرج، بيانات الدرجات، الأوراق البحثية، ورسائل الدراسات العليا.</p></article>
+      </div>
+
+      <!-- Testimonials -->
+      <div class="sec-head">
+        <span class="sec-eyebrow" data-ar="ثقة عملائنا" data-en="CLIENT TESTIMONIALS">ثقة عملائنا</span>
+        <h2 data-ar="آراء الأفراد والشركات في EVEREST" data-en="Trusted by Clients & Enterprises">آراء الأفراد والشركات في EVEREST</h2>
+      </div>
+      <div class="cards-grid" id="homeTestimonialsGrid"></div>
+      <div style="text-align:center;margin-top:18px;">
+        <button type="button" class="btn btn-soft btn-sm" onclick="openAddOpinionDialog()" data-ar="+ شاركنا تجربتك وتقييمك" data-en="+ Share Your Review">+ شاركنا تجربتك وتقييمك</button>
+      </div>
+
+      <!-- Corporate CTA -->
+      <div class="cta-banner">
+        <div>
+          <h2 style="font-size:1.45rem;font-weight:900;margin-bottom:6px;" data-ar="هل تدير شركة أو مكتب محاماة وتحتاج شريك ترجمة معتمد؟" data-en="Need a Dedicated Corporate Translation Partner?">هل تدير شركة أو مكتب محاماة وتحتاج شريك ترجمة معتمد؟</h2>
+          <p style="color:#cbd9ea;font-size:0.9rem;max-width:620px;" data-ar="افتح حساب شركات B2B مع أسعار تعاقدية خاصة، تسليم أولوي، وفواتير ضريبية مجمعة." data-en="Open a B2B corporate account with preferential rates, priority SLAs, and consolidated tax billing.">افتح حساب شركات B2B مع أسعار تعاقدية خاصة، تسليم أولوي، وفواتير ضريبية مجمعة.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-white" onclick="openQuickOrderModal()" data-ar="ابدأ طلبك الآن" data-en="Start an Order">ابدأ طلبك الآن</button>
+          <button type="button" class="btn btn-green" onclick="openWhatsAppGeneral()" data-ar="تواصل واتساب مباشر 💬" data-en="WhatsApp Desk 💬">تواصل واتساب مباشر 💬</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. SERVICES VIEW ================= -->
+  <section class="view" id="view-services">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="خدمات الترجمة المعتمدة" data-en="Certified Translation Services">خدمات الترجمة المعتمدة</h1>
+        <p data-ar="تصفح كافة تخصصات الترجمة والاعتماد الرسمي والتوطين مع عرض شفاف للأسعار والمدد الزمنية." data-en="Browse all certified translation, localization, and interpreting services with transparent rates.">تصفح كافة تخصصات الترجمة والاعتماد الرسمي والتوطين مع عرض شفاف للأسعار والمدد الزمنية.</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="search-pill">
+        <span style="color:var(--cyan-600);">🔍</span>
+        <input type="text" id="serviceSearchInput" placeholder="ابحث عن خدمة أو تخصص (قانوني، طبي، سفارات...)" oninput="renderAll()" />
+      </div>
+      <div class="chips-row" id="serviceCategoriesRow"></div>
+      <div class="cards-grid" id="allServicesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 3. CLIENT PORTAL VIEW ================= -->
+  <section class="view" id="view-portal">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="بوابة العميل ومتابعة الملفات" data-en="Client Portal & Document Workspace">بوابة العميل ومتابعة الملفات</h1>
+        <p data-ar="ارفع مستنداتك مباشرة، تابع مراحل الترجمة والاعتماد لحظياً، حمّل النسخ النهائية، واطبع فواتيرك." data-en="Upload documents directly, monitor live translation stages, download certified deliverables, and print receipts.">ارفع مستنداتك مباشرة، تابع مراحل الترجمة والاعتماد لحظياً، حمّل النسخ النهائية، واطبع فواتيرك.</p>
+      </div>
+    </div>
+    <div class="container" id="clientPortalContainer"></div>
+  </section>
+
+  <!-- ================= 4. TEAM VIEW ================= -->
+  <section class="view" id="view-team">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="فريق المترجمين والخبراء" data-en="Certified Linguists & Operations Team">فريق المترجمين والخبراء</h1>
+        <p data-ar="نخبة من المترجمين المعتمدين والمدققين اللغويين المتخصصين في القطاعات القانونية والطبية والتقنية والدبلوماسية." data-en="Subject-matter linguists, senior proofreaders, and office coordinators dedicated to accuracy.">نخبة من المترجمين المعتمدين والمدققين اللغويين المتخصصين في القطاعات القانونية والطبية والتقنية والدبلوماسية.</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="cards-grid" id="teamGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 5. PROJECTS / CASE STUDIES VIEW ================= -->
+  <section class="view" id="view-projects">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="نماذج من مشروعاتنا المنجزة" data-en="Selected Translation Case Studies">نماذج من مشروعاتنا المنجزة</h1>
+        <p data-ar="مشروعات توطين، ملفات تحكيم دولي، وباقات سفارات أنجزها فريق EVEREST بأعلى معايير الدقة." data-en="Enterprise localization, arbitration dossiers, and diplomatic projects delivered by EVEREST.">مشروعات توطين، ملفات تحكيم دولي، وباقات سفارات أنجزها فريق EVEREST بأعلى معايير الدقة.</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="cards-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 6. ABOUT & CONTACT VIEW ================= -->
+  <section class="view" id="view-about">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="عن مكتب EVEREST والتواصل" data-en="About EVEREST & Office Branches">عن مكتب EVEREST والتواصل</h1>
+        <p id="aboutBannerSlogan"></p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="panel-card" style="margin-bottom:24px;">
+        <h2 id="aboutSlogan" style="font-weight:900;color:var(--navy-900);margin-bottom:10px;"></h2>
+        <p id="aboutDesc1" style="color:var(--ink-2);font-size:0.94rem;margin-bottom:10px;"></p>
+        <p id="aboutDesc2" style="color:var(--muted);font-size:0.9rem;margin-bottom:18px;"></p>
+        <div id="aboutPillsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:26px;" id="officeInfoCards"></div>
+
+      <div class="sec-head" style="margin-top:24px;">
+        <span class="sec-eyebrow">FAQ</span>
+        <h2 data-ar="الأسئلة الشائعة" data-en="Frequently Asked Questions">الأسئلة الشائعة</h2>
+      </div>
+      <div class="panel-card" id="faqsContainer" style="margin-bottom:26px;"></div>
+    </div>
+  </section>
+
+  <!-- ================= 7. STAFF ATTENDANCE VIEW ================= -->
+  <section class="view" id="view-attendance">
+    <div class="page-banner">
+      <div class="container">
+        <h1 data-ar="بوابة حضور وانصراف الموظفين" data-en="Staff Smart Attendance Check-In">بوابة حضور وانصراف الموظفين</h1>
+        <p data-ar="تسجيل الحضور والانصراف اليومي لفريق المقر والمترجمين مع احتساب التوقيت الفوري." data-en="Daily check-in and check-out portal for office staff and translators.">تسجيل الحضور والانصراف اليومي لفريق المقر والمترجمين مع احتساب التوقيت الفوري.</p>
+      </div>
+    </div>
+    <div class="container" id="attendanceContainer"></div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <img src="assets/everest-logo-icon.png" alt="EVEREST" style="width:40px;height:40px;border-radius:50%;background:#051121;padding:2px;border:1px solid rgba(76,195,224,0.4);" />
+            <div>
+              <strong style="color:#fff;font-size:1.1rem;letter-spacing:0.8px;">EVEREST</strong>
+              <div style="font-size:0.74rem;color:#7dd3fc;" data-ar="للترجمة المعتمدة والخدمات اللغوية" data-en="Certified Translation Services">للترجمة المعتمدة والخدمات اللغوية</div>
+            </div>
+          </div>
+          <p id="footerAddress" style="font-size:0.84rem;line-height:1.8;margin-bottom:8px;"></p>
+          <p id="footerHours" style="font-size:0.8rem;color:#7dd3fc;"></p>
+        </div>
+        <div>
+          <h4 data-ar="روابط سريعة" data-en="Quick Links">روابط سريعة</h4>
+          <div class="footer-links">
+            <a href="#" onclick="setTab('services');return false;" data-ar="خدمات الترجمة المعتمدة" data-en="Translation Services">خدمات الترجمة المعتمدة</a>
+            <a href="#" onclick="setTab('portal');return false;" data-ar="بوابة العميل ورفع الملفات" data-en="Client Portal">بوابة العميل ورفع الملفات</a>
+            <a href="#" onclick="setTab('team');return false;" data-ar="فريق المترجمين" data-en="Linguist Team">فريق المترجمين</a>
+            <a href="#" onclick="setTab('projects');return false;" data-ar="نماذج مشروعاتنا" data-en="Case Studies">نماذج مشروعاتنا</a>
+            <a href="#" onclick="setTab('about');return false;" data-ar="عن المكتب والأسئلة الشائعة" data-en="About & FAQ">عن المكتب والأسئلة الشائعة</a>
+          </div>
+        </div>
+        <div>
+          <h4 data-ar="إدارة المكان والأنظمة" data-en="Operations & Staff">إدارة المكان والأنظمة</h4>
+          <div class="footer-links">
+            <a href="admin.html" style="color:#f0c36d;font-weight:700;" data-ar="لوحة إدارة المكتب الشاملة (Admin OS)" data-en="Office Management Dashboard (Admin OS)">لوحة إدارة المكتب الشاملة (Admin OS)</a>
+            <a href="notifications.html" data-ar="بوابة إدارة الإشعارات" data-en="Notifications Console">بوابة إدارة الإشعارات</a>
+            <a href="#" onclick="setTab('attendance');return false;" data-ar="بصمة حضور وانصراف الموظفين" data-en="Staff Attendance Check-In">بصمة حضور وانصراف الموظفين</a>
+            <a href="#" onclick="openWhatsAppGeneral();return false;" data-ar="واتساب الاستقبال المباشر" data-en="Direct Reception WhatsApp">واتساب الاستقبال المباشر</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 EVEREST Certified Translation &amp; Language Services</span>
+        <span id="footerReg"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MOBILE FLOATING BOTTOM DOCK ================= -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="setTab('home')"><span>🏠</span><span data-ar="الرئيسية" data-en="Home">الرئيسية</span></button>
+      <button type="button" class="nav-btn" data-tab="services" onclick="setTab('services')"><span>🌐</span><span data-ar="الخدمات" data-en="Services">الخدمات</span></button>
+      <button type="button" class="nav-btn" data-tab="portal" onclick="setTab('portal')"><span>📁</span><span data-ar="طلباتي" data-en="Portal">طلباتي</span></button>
+      <button type="button" class="nav-btn" data-tab="team" onclick="setTab('team')"><span>✍️</span><span data-ar="فريقنا" data-en="Team">فريقنا</span></button>
+      <button type="button" class="nav-btn" data-tab="about" onclick="setTab('about')"><span>🏢</span><span data-ar="المكتب" data-en="Office">المكتب</span></button>
+    </nav>
+  </div>
+
+  <!-- ================= DYNAMIC MODAL & TOAST ================= -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    const ES = window.EverestStore;
+    let currentTab = 'home';
+    let currentLang = 'ar';
+    let selectedCategory = 'الكل';
+    let calcUnitMode = 'words';
+    let isAttendanceAuth = sessionStorage.getItem('everest_att_auth_v3') === '1';
+    let attCheckOutMode = false;
+    let capturedSelfieDataUrl = '';
+    let lastTrackedCode = '';
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+
+    function openModal(html, large = false) {
+      const card = document.getElementById('modalCard');
+      card.className = large ? 'modal-card modal-lg' : 'modal-card';
+      card.innerHTML = html;
+      document.getElementById('modalBg').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+    document.getElementById('modalBg').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBg') closeModal();
+    });
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+      document.querySelectorAll('.desktop-nav button, .bottom-nav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function scrollToCalculator() {
+      if (currentTab !== 'home') setTab('home');
+      setTimeout(() => {
+        document.getElementById('calculatorAnchor')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    /* ================= BILINGUAL ENGINE (AR / EN) ================= */
+    function setSiteLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langBtnAr').classList.toggle('active', lang === 'ar');
+      document.getElementById('langBtnEn').classList.toggle('active', lang === 'en');
+      document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+        const txt = lang === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+        if (el.tagName === 'OPTION') el.textContent = txt;
+        else el.textContent = txt;
+      });
+      const searchEl = document.getElementById('serviceSearchInput');
+      if (searchEl) {
+        searchEl.placeholder = lang === 'ar'
+          ? 'ابحث عن خدمة أو تخصص (قانوني، طبي، سفارات...)'
+          : 'Search translation services (legal, medical, embassy...)';
+      }
+      const lbl = document.getElementById('quoteAmountLabel');
+      if (lbl) {
+        lbl.textContent = calcUnitMode === 'pages'
+          ? (lang === 'ar' ? 'عدد الصفحات التقريبي' : 'Estimated Page Count')
+          : (lang === 'ar' ? 'عدد الكلمات التقريبي' : 'Estimated Word Count');
+      }
+      renderAll();
+      if (lastTrackedCode) renderTrackedOrder(lastTrackedCode);
+    }
+
+    /* ================= LIVE ORDER TRACKER ================= */
+    function quickTrack(code) {
+      document.getElementById('trackCodeInput').value = code;
+      renderTrackedOrder(code);
+    }
+
+    function handleTrackOrder(e) {
+      e.preventDefault();
+      const code = (document.getElementById('trackCodeInput').value || '').trim().toUpperCase();
+      if (!code) return toast(currentLang === 'ar' ? 'أدخل رقم التتبع أولاً' : 'Please enter a tracking code');
+      renderTrackedOrder(code);
+    }
+
+    function renderTrackedOrder(code) {
+      lastTrackedCode = code;
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.trackingCode.toUpperCase() === code.toUpperCase());
+      const box = document.getElementById('trackerResultArea');
+      box.style.display = 'block';
+      if (!ord) {
+        box.innerHTML = `<div style="text-align:center;padding:14px;color:var(--red-ink);background:var(--red-bg);border-radius:12px;font-weight:800;">
+          ${currentLang === 'ar' ? `لم يتم العثور على طلب برقم التتبع (${ES.esc(code)}). تأكد من الرقم أو تواصل مع الاستقبال.` : `No order found with tracking code (${ES.esc(code)}).`}
+        </div>`;
+        return;
+      }
+
+      const activeStages = ES.ORDER_STAGES.filter(s => s.key !== 'CANCELLED');
+      const curIdx = activeStages.findIndex(s => s.key === ord.stage);
+      const stg = ES.getStageMeta(ord.stage);
+      const isEn = currentLang === 'en';
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:1.05rem;color:var(--navy-900);">${ES.esc(ord.title)}</strong>
+              <span class="badge" style="background:${stg.bg};color:${stg.color};">${isEn ? stg.labelEn : stg.labelAr} (${stg.progress}%)</span>
+              ${ord.requiresStamp ? `<span class="badge badge-gold">${isEn ? 'Certified Seal ✓' : 'معتمد ومختوم ✓'}</span>` : ''}
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">
+              ${isEn ? 'Code' : 'الرقم'}: <strong dir="ltr">${ES.esc(ord.trackingCode)}</strong> •
+              ${ES.esc(ord.serviceType)} (${ES.esc(ord.sourceLang)} → ${ES.esc(ord.targetLang)}) •
+              ${isEn ? 'Due' : 'موعد التسليم'}: <strong>${ES.esc(ord.dueDate)}</strong> •
+              ${isEn ? 'Translator' : 'المترجم'}: <strong>${ES.esc(ord.translatorName || 'EVEREST')}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${ord.remainingAmount > 0 ? `<a href="pay.html?code=${encodeURIComponent(ord.trackingCode)}" class="btn btn-primary btn-sm">💳 ${isEn ? 'Pay Online Now' : 'سداد الآن عبر رابط الدفع'}</a>` : ''}
+            ${ord.deliveredFileId ? `<button type="button" class="btn btn-green btn-sm" onclick="downloadOrderDeliverable('${ord.id}')">⬇ ${isEn ? 'Download Translation' : 'تحميل النسخة المترجمة'}</button>` : ''}
+            <button type="button" class="btn btn-soft btn-sm" onclick="printOrderReceipt('${ord.id}')">🖨️ ${isEn ? 'Receipt / Invoice' : 'طباعة الإيصال'}</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('trackerResultArea').style.display='none';lastTrackedCode='';">✕</button>
+          </div>
+        </div>
+
+        <div class="stepper-track">
+          ${activeStages.map((s, idx) => {
+            const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'current' : '');
+            return `<div class="step-node ${cls}">
+              <div class="step-dot">${idx < curIdx ? '✓' : (idx + 1)}</div>
+              <div>${isEn ? s.labelEn : s.labelAr}</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:var(--surface-2);padding:12px 16px;border-radius:12px;font-size:0.82rem;">
+          <div>
+            <strong>${isEn ? 'Financial Status' : 'الموقف المالي'}:</strong>
+            ${isEn ? 'Total' : 'الإجمالي'} ${ES.formatMoney(ord.totalAmount, 'EGP', currentLang)} ·
+            <span style="color:var(--green-ink);font-weight:800;">${isEn ? 'Paid' : 'المدفوع'}: ${ES.formatMoney(ord.paidAmount, 'EGP', currentLang)}</span> ·
+            <span style="color:${ord.remainingAmount > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};font-weight:800;">${isEn ? 'Remaining' : 'المتبقي'}: ${ES.formatMoney(ord.remainingAmount, 'EGP', currentLang)}</span>
+          </div>
+          ${ord.timeline && ord.timeline.length ? `<div style="color:var(--muted);">🕒 ${isEn ? 'Latest' : 'آخر تحديث'}: ${ES.esc(ord.timeline[ord.timeline.length - 1].note)} (${ES.esc(ord.timeline[ord.timeline.length - 1].at)})</div>` : ''}
+        </div>
+      `;
+    }
+
+    async function downloadOrderDeliverable(orderId) {
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.id === orderId);
+      if (!ord || !ord.deliveredFileId) return toast(currentLang === 'ar' ? 'الملف النهائي غير مرفق بعد' : 'Final file not uploaded yet');
+      const ok = await ES.downloadVaultFile(ord.deliveredFileId, ord.deliveredFileName || 'everest-translated.pdf');
+      if (!ok) toast(currentLang === 'ar' ? 'تعذر العثور على الملف في المتصفح الحالي' : 'File stored in another browser session');
+    }
+
+    function printOrderReceipt(orderId) {
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.id === orderId);
+      if (ord) ES.openPrintableInvoice(ord, st);
+    }
+
+    /* ================= SMART QUOTE CALCULATOR ================= */
+    function initCalculatorOptions(st) {
+      const cfg = st.pricingConfig;
+      const svcEl = document.getElementById('quoteService');
+      const fromEl = document.getElementById('quoteFrom');
+      const toEl = document.getElementById('quoteTo');
+      if (svcEl && !svcEl.options.length) {
+        svcEl.innerHTML = Object.keys(cfg.serviceMultipliers).map(k => `<option value="${ES.esc(k)}">${ES.esc(k)}</option>`).join('');
+      }
+      if (fromEl && !fromEl.options.length) {
+        const langs = Object.keys(cfg.languageMultipliers);
+        fromEl.innerHTML = langs.map(l => `<option value="${ES.esc(l)}">${ES.esc(l)}</option>`).join('');
+        toEl.innerHTML = langs.map(l => `<option value="${ES.esc(l)}" ${l === 'الإنجليزية' ? 'selected' : ''}>${ES.esc(l)}</option>`).join('');
+      }
+      const stampLbl = document.getElementById('stampCheckLabel');
+      const notaryLbl = document.getElementById('notaryCheckLabel');
+      if (stampLbl) {
+        stampLbl.textContent = currentLang === 'ar'
+          ? `ختم الاعتماد الرسمي للسفارات (+${cfg.stampFee} ج.م)`
+          : `Official Embassy Seal (+${cfg.stampFee} EGP)`;
+      }
+      if (notaryLbl) {
+        notaryLbl.textContent = currentLang === 'ar'
+          ? `تجهيز تصديق الخارجية / الشهر العقاري (+${cfg.notaryFee} ج.م)`
+          : `Notarization / MFA Prep (+${cfg.notaryFee} EGP)`;
+      }
+    }
+
+    function setCalcUnit(mode) {
+      calcUnitMode = mode;
+      document.getElementById('unitWordsBtn').classList.toggle('active', mode === 'words');
+      document.getElementById('unitPagesBtn').classList.toggle('active', mode === 'pages');
+      const inp = document.getElementById('quoteAmount');
+      const lbl = document.getElementById('quoteAmountLabel');
+      if (mode === 'pages') {
+        inp.min = 1; inp.step = 1; inp.value = Math.max(1, Math.round(Number(inp.value || 500) / 250));
+        lbl.textContent = currentLang === 'ar' ? 'عدد الصفحات التقريبي' : 'Estimated Page Count';
+      } else {
+        inp.min = 100; inp.step = 50; inp.value = Math.max(250, Number(inp.value || 2) * 250);
+        lbl.textContent = currentLang === 'ar' ? 'عدد الكلمات التقريبي' : 'Estimated Word Count';
+      }
+      calculateQuote();
+    }
+
+    let activeCalcPromoCode = '';
+
+    function applyCalcPromo() {
+      const code = (document.getElementById('quotePromoInput')?.value || '').trim().toUpperCase();
+      if (!code) { activeCalcPromoCode = ''; calculateQuote(); return; }
+      const st = ES.getState();
+      const baseEst = ES.calculateEstimate({ ...getCurrentCalcParams(), promoCode: '' }, st);
+      const res = ES.validatePromoCode(code, baseEst.totalEGP, st);
+      if (!res.valid) {
+        activeCalcPromoCode = '';
+        toast(res.reason);
+      } else {
+        activeCalcPromoCode = res.promo.code;
+        toast(currentLang === 'ar' ? `تم تفعيل خصم ${res.promo.code} (-${res.discount} ج.م) ✓` : `Promo ${res.promo.code} applied ✓`);
+      }
+      calculateQuote();
+    }
+
+    function getCurrentCalcParams() {
+      const val = Number(document.getElementById('quoteAmount')?.value || 500);
+      return {
+        unitMode: calcUnitMode,
+        words: calcUnitMode === 'words' ? val : val * 250,
+        pages: calcUnitMode === 'pages' ? val : Math.ceil(val / 250),
+        serviceType: document.getElementById('quoteService')?.value || 'ترجمة وثائق معتمدة',
+        sourceLang: document.getElementById('quoteFrom')?.value || 'العربية',
+        targetLang: document.getElementById('quoteTo')?.value || 'الإنجليزية',
+        urgency: document.getElementById('quoteUrgency')?.value || 'standard',
+        requiresStamp: !!document.getElementById('quoteStamp')?.checked,
+        requiresNotary: !!document.getElementById('quoteNotary')?.checked,
+        currency: document.getElementById('quoteCurrency')?.value || 'EGP',
+        promoCode: activeCalcPromoCode
+      };
+    }
+
+    function calculateQuote() {
+      const st = ES.getState();
+      const params = getCurrentCalcParams();
+      const est = ES.calculateEstimate(params, st);
+      const isEn = currentLang === 'en';
+      const priceEl = document.getElementById('quotePrice');
+      const dlEl = document.getElementById('quoteDeadline');
+      const bdEl = document.getElementById('quoteBreakdown');
+      const fbEl = document.getElementById('calcPromoFeedback');
+      if (priceEl) priceEl.textContent = ES.formatMoney(est.convertedTotal, est.currency, currentLang);
+      if (dlEl) {
+        dlEl.textContent = isEn
+          ? `Estimated Delivery: ${est.urgencyInfo.labelEn} (${est.dueDate})`
+          : `موعد التسليم المتوقع: ${est.urgencyInfo.labelAr} (${est.dueDate})`;
+      }
+      if (fbEl) {
+        fbEl.innerHTML = est.promoInfo
+          ? `<div class="promo-applied-bar"><span>✓ ${ES.esc(est.promoInfo.code)} — ${ES.esc(est.promoInfo.title)} (-${est.promoDiscountEGP} ج.م)</span><button type="button" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:900;" onclick="activeCalcPromoCode='';document.getElementById('quotePromoInput').value='';calculateQuote();">✕</button></div>`
+          : '';
+      }
+      if (bdEl) {
+        const conv = est.convertAmount;
+        bdEl.innerHTML = `
+          <div><span>${isEn ? 'Volume' : 'حجم العمل'}</span><strong>${est.pages} ${isEn ? 'pages' : 'صفحة'} (~${est.words} ${isEn ? 'words' : 'كلمة'})</strong></div>
+          <div><span>${isEn ? 'Translation Subtotal' : 'تكلفة الترجمة'}</span><strong>${ES.formatMoney(conv(est.subtotalEGP), est.currency, currentLang)}</strong></div>
+          ${est.volumeDiscountEGP ? `<div style="color:#86efac;"><span>${isEn ? `Pro Volume Discount (-${est.volumeDiscountPct}%)` : `خصم الكميات التلقائي (-${est.volumeDiscountPct}%)`}</span><strong>-${ES.formatMoney(conv(est.volumeDiscountEGP), est.currency, currentLang)}</strong></div>` : ''}
+          ${est.stampFeeEGP ? `<div><span>${isEn ? 'Official Seal' : 'ختم الاعتماد'}</span><strong>+${ES.formatMoney(conv(est.stampFeeEGP), est.currency, currentLang)}</strong></div>` : ''}
+          ${est.notaryFeeEGP ? `<div><span>${isEn ? 'Notarization Prep' : 'تجهيز التصديق'}</span><strong>+${ES.formatMoney(conv(est.notaryFeeEGP), est.currency, currentLang)}</strong></div>` : ''}
+          ${est.promoDiscountEGP ? `<div style="color:#fde68a;"><span>${isEn ? `Promo (${est.promoInfo.code})` : `كود الخصم (${est.promoInfo.code})`}</span><strong>-${ES.formatMoney(conv(est.promoDiscountEGP), est.currency, currentLang)}</strong></div>` : ''}
+        `;
+      }
+      return { params, est };
+    }
+
+    function sendQuoteViaWhatsApp() {
+      const st = ES.getState();
+      const { params, est } = calculateQuote();
+      const num = ES.normalizePhone(st.companyInfo.whatsapp || st.companyInfo.phone);
+      const msg = `مرحباً فريق EVEREST، أرغب في طلب ترجمة:\n• الخدمة: ${params.serviceType}\n• اللغات: ${params.sourceLang} ← ${params.targetLang}\n• الحجم: ${est.pages} صفحة (${est.words} كلمة)\n• السرعة: ${est.urgencyInfo.labelAr}\n• ختم معتمد: ${params.requiresStamp ? 'نعم' : 'لا'}\n• التقدير المبدئي: ${ES.formatMoney(est.convertedTotal, est.currency, 'ar')}`;
+      if (!num) {
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        return toast('تم نسخ تفاصيل عرض السعر');
+      }
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function openQuoteRequestModal() {
+      const { params, est } = calculateQuote();
+      const user = ES.getSession();
+      const isEn = currentLang === 'en';
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="font-weight:900;">🧾 ${isEn ? 'Request Formal Quote' : 'طلب عرض سعر رسمي'}</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:var(--cyan-50);border:1px solid var(--cyan-100);border-radius:12px;padding:12px;margin-bottom:14px;font-size:0.83rem;">
+          <strong>${ES.esc(params.serviceType)}</strong> (${ES.esc(params.sourceLang)} → ${ES.esc(params.targetLang)}) · ${est.pages} ${isEn ? 'pages' : 'صفحة'} ·
+          <strong style="color:var(--navy-900);">${ES.formatMoney(est.totalEGP, 'EGP', currentLang)}</strong>
+        </div>
+        <form onsubmit="submitFormalQuote(event)">
+          <label class="field-label">${isEn ? 'Full Name / Company *' : 'الاسم الكامل أو اسم الشركة *'}</label>
+          <input class="field-input" id="qrName" required value="${user ? ES.esc(user.username) : ''}" />
+          <div class="grid-2">
+            <div><label class="field-label">${isEn ? 'Phone / WhatsApp *' : 'رقم الهاتف / واتساب *'}</label><input class="field-input" id="qrPhone" required value="${user ? ES.esc(user.phone) : ''}" /></div>
+            <div><label class="field-label">${isEn ? 'Email' : 'البريد الإلكتروني'}</label><input class="field-input" type="email" id="qrEmail" value="${user ? ES.esc(user.email || '') : ''}" /></div>
+          </div>
+          <label class="field-label">${isEn ? 'Notes & Requirements' : 'ملاحظات أو تفاصيل إضافية'}</label>
+          <textarea class="field-input" id="qrNotes" rows="3" placeholder="${isEn ? 'Embassy requirements, formatting, deadline...' : 'مثال: الجهة المستلمة، تهجئة الأسماء، أو موعد السفر...'}"></textarea>
+          <button type="submit" class="btn btn-primary" style="width:100%;">${isEn ? 'Submit Quote Request' : 'إرسال طلب عرض السعر للإدارة ✓'}</button>
+        </form>
+      `);
+    }
+
+    function submitFormalQuote(e) {
+      e.preventDefault();
+      const { params, est } = calculateQuote();
+      const st = ES.getState();
+      st.quotes = st.quotes || [];
+      st.quotes.unshift({
+        id: 'EV-Q-' + Date.now().toString().slice(-6),
+        name: document.getElementById('qrName').value.trim(),
+        phone: document.getElementById('qrPhone').value.trim(),
+        email: document.getElementById('qrEmail').value.trim(),
+        service: params.serviceType,
+        fromLanguage: params.sourceLang,
+        toLanguage: params.targetLang,
+        words: est.words,
+        pages: est.pages,
+        urgency: params.urgency,
+        requiresStamp: params.requiresStamp,
+        estimatedPrice: est.totalEGP,
+        currency: 'EGP',
+        notes: document.getElementById('qrNotes').value.trim(),
+        status: 'جديد',
+        createdAt: new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5)
+      });
+      ES.setState(st);
+      closeModal();
+      toast(currentLang === 'ar' ? 'تم استلام طلب عرض السعر وسيتواصل معك فريقنا فوراً ✓' : 'Quote request submitted successfully ✓');
+    }
+
+    /* ================= DIRECT ORDER + REAL FILE UPLOAD MODAL ================= */
+    function openQuickOrderModal(fromCalc = false, presetService = '') {
+      const st = ES.getState();
+      const user = ES.getSession();
+      const calc = calculateQuote();
+      const isEn = currentLang === 'en';
+      const defaultSvc = presetService || (fromCalc ? calc.params.serviceType : Object.keys(st.pricingConfig.serviceMultipliers)[0]);
+      const langs = Object.keys(st.pricingConfig.languageMultipliers);
+      const services = Object.keys(st.pricingConfig.serviceMultipliers);
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="font-weight:900;">📄 ${isEn ? 'Submit Translation Order & Upload File' : 'تسجيل طلب ترجمة فوري ورفع المستند'}</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <form onsubmit="submitDirectOrder(event)">
+          <div class="grid-2">
+            <div><label class="field-label">${isEn ? 'Client Name *' : 'الاسم بالكامل *'}</label><input class="field-input" id="doName" required value="${user ? ES.esc(user.username) : ''}" /></div>
+            <div><label class="field-label">${isEn ? 'Phone / WhatsApp *' : 'رقم الهاتف / واتساب *'}</label><input class="field-input" id="doPhone" required value="${user ? ES.esc(user.phone) : ''}" placeholder="010..." /></div>
+          </div>
+          <label class="field-label">${isEn ? 'Document Title *' : 'عنوان المستند / المشروع *'}</label>
+          <input class="field-input" id="doTitle" required placeholder="${isEn ? 'e.g. Birth Certificate & University Transcript' : 'مثال: شهادة تخرج وعقد عمل معتمد'}" />
+          <div class="grid-3">
+            <div>
+              <label class="field-label">${isEn ? 'Service' : 'الخدمة'}</label>
+              <select class="field-input" id="doService">${services.map(s => `<option value="${ES.esc(s)}" ${s === defaultSvc ? 'selected' : ''}>${ES.esc(s)}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label class="field-label">${isEn ? 'From' : 'من لغة'}</label>
+              <select class="field-input" id="doFrom">${langs.map(l => `<option value="${ES.esc(l)}" ${l === calc.params.sourceLang ? 'selected' : ''}>${ES.esc(l)}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label class="field-label">${isEn ? 'To' : 'إلى لغة'}</label>
+              <select class="field-input" id="doTo">${langs.map(l => `<option value="${ES.esc(l)}" ${l === calc.params.targetLang ? 'selected' : ''}>${ES.esc(l)}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${isEn ? 'Pages Count' : 'عدد الصفحات التقريبي'}</label>
+              <input class="field-input" type="number" min="1" id="doPages" value="${fromCalc ? calc.est.pages : 2}" />
+            </div>
+            <div>
+              <label class="field-label">${isEn ? 'Speed' : 'سرعة التسليم'}</label>
+              <select class="field-input" id="doUrgency">
+                <option value="standard" ${calc.params.urgency === 'standard' ? 'selected' : ''}>${isEn ? 'Standard (2-3 Days)' : 'عادي (2-3 أيام)'}</option>
+                <option value="express" ${calc.params.urgency === 'express' ? 'selected' : ''}>${isEn ? 'Express (24h)' : 'سريع (24 ساعة)'}</option>
+                <option value="urgent" ${calc.params.urgency === 'urgent' ? 'selected' : ''}>${isEn ? 'Urgent (8h)' : 'عاجل (8 ساعات)'}</option>
+              </select>
+            </div>
+          </div>
+          <div class="dropzone" onclick="document.getElementById('doFile').click()">
+            <div style="font-size:1.6rem;">📎</div>
+            <strong id="doFileLabel" style="font-size:0.86rem;color:var(--navy-900);">${isEn ? 'Click to attach document (PDF, DOCX, JPG, PNG)' : 'اضغط لرفع المستند (PDF, DOCX, JPG, PNG)'}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">${isEn ? 'Saved securely in local vault for office review' : 'يُحفظ الملف مباشرة ليتسلمه فريق الترجمة في لوحة التحكم'}</div>
+            <input type="file" id="doFile" style="display:none;" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt,.json,.xlsx" onchange="document.getElementById('doFileLabel').textContent = this.files[0] ? '✓ ' + this.files[0].name : ''" />
+          </div>
+          <div class="addon-checks" style="margin-bottom:12px;">
+            <label class="addon-check"><input type="checkbox" id="doStamp" ${calc.params.requiresStamp ? 'checked' : ''} /> <span>${isEn ? 'Embassy Certified Seal' : 'ختم اعتماد رسمي'}</span></label>
+            <label class="addon-check"><input type="checkbox" id="doNotary" ${calc.params.requiresNotary ? 'checked' : ''} /> <span>${isEn ? 'Notarization Prep' : 'تجهيز تصديق'}</span></label>
+          </div>
+          <textarea class="field-input" id="doNotes" rows="2" placeholder="${isEn ? 'Special instructions or passport spelling...' : 'ملاحظات إضافية أو تهجئة الأسماء بجواز السفر...'}"></textarea>
+          <button type="submit" class="btn btn-primary" style="width:100%;">${isEn ? 'Create Order & Get Tracking Code ✓' : 'تأكيد الطلب وإصدار رقم التتبع والفاتورة ✓'}</button>
+        </form>
+      `, true);
+    }
+
+    async function submitDirectOrder(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const user = ES.getSession();
+      const name = document.getElementById('doName').value.trim();
+      const phone = document.getElementById('doPhone').value.trim();
+      const title = document.getElementById('doTitle').value.trim();
+      const serviceType = document.getElementById('doService').value;
+      const sourceLang = document.getElementById('doFrom').value;
+      const targetLang = document.getElementById('doTo').value;
+      const pages = Math.max(1, Number(document.getElementById('doPages').value || 1));
+      const urgency = document.getElementById('doUrgency').value;
+      const requiresStamp = document.getElementById('doStamp').checked;
+      const requiresNotary = document.getElementById('doNotary').checked;
+      const notes = document.getElementById('doNotes').value.trim();
+
+      const est = ES.calculateEstimate({
+        unitMode: 'pages', pages, serviceType, sourceLang, targetLang, urgency, requiresStamp, requiresNotary, currency: 'EGP'
+      }, st);
+
+      let fileMeta = { id: '', name: '' };
+      const fileInput = document.getElementById('doFile');
+      if (fileInput?.files?.[0]) {
+        fileMeta = await ES.saveVaultFile(fileInput.files[0]);
+      }
+
+      const trackingCode = ES.generateOrderCode(st.orders);
+      const today = new Date().toISOString().slice(0, 10);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const order = {
+        id: 'ORD-' + Date.now(),
+        trackingCode,
+        source: 'الموقع',
+        clientId: user ? user.studentId : 'GUEST',
+        clientName: name,
+        clientPhone: phone,
+        clientEmail: user ? (user.email || '') : '',
+        clientType: user ? (user.clientType || 'فرد') : 'فرد',
+        title,
+        serviceType,
+        sourceLang,
+        targetLang,
+        wordCount: est.words,
+        pageCount: est.pages,
+        urgency,
+        requiresStamp,
+        requiresNotary,
+        stage: 'RECEIVED',
+        translatorId: '',
+        translatorName: 'قيد التوزيع',
+        translatorCost: 0,
+        subtotal: est.subtotalEGP,
+        stampFee: est.stampFeeEGP + est.notaryFeeEGP,
+        discount: 0,
+        totalAmount: est.totalEGP,
+        paidAmount: 0,
+        remainingAmount: est.totalEGP,
+        paymentMethod: 'عند التأكيد',
+        paymentStatus: 'UNPAID',
+        originalFileName: fileMeta.name,
+        originalFileId: fileMeta.id,
+        deliveredFileName: '',
+        deliveredFileId: '',
+        createdAt: today,
+        dueDate: est.dueDate,
+        deliveredAt: '',
+        notes,
+        timeline: [{ at: `${today} ${nowTime}`, stage: 'RECEIVED', by: 'الموقع الإلكتروني', note: 'تم تسجيل الطلب ورفع المستند إلكترونياً' }]
+      };
+
+      st.orders.unshift(order);
+      const payLink = ES.createPaymentLink(st, order.id, 7, `سداد طلب: ${order.title}`, name);
+      ES.logAudit(st, name, 'تسجيل طلب جديد عبر الموقع وإصدار رابط دفع', trackingCode);
+      ES.setState(st);
+
+      openModal(`
+        <div style="text-align:center;">
+          <div style="width:62px;height:62px;border-radius:50%;background:var(--green-bg);color:var(--green-ink);display:grid;place-items:center;font-size:1.8rem;margin:0 auto 12px;">✓</div>
+          <h3 style="font-weight:900;color:var(--navy-900);">${currentLang === 'ar' ? 'تم استلام طلبك بنجاح!' : 'Order Received Successfully!'}</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin:6px 0 14px;">${currentLang === 'ar' ? 'احتفظ برقم التتبع أو سدد فورياً عبر بوابة الدفع الإلكتروني الآمنة:' : 'Save your tracking code or pay instantly via our secure checkout link:'}</p>
+          <div style="background:var(--cyan-50);border:1.5px solid var(--cyan-100);border-radius:14px;padding:14px;margin-bottom:14px;">
+            <div style="font-size:1.45rem;font-weight:900;letter-spacing:1.2px;color:var(--navy-900);" dir="ltr">${ES.esc(trackingCode)}</div>
+            <div style="font-size:0.82rem;color:var(--cyan-600);font-weight:800;margin-top:4px;">${ES.formatMoney(order.totalAmount, 'EGP', currentLang)} • ${currentLang === 'ar' ? 'موعد التسليم' : 'Due'}: ${order.dueDate}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="pay.html?link=${encodeURIComponent(payLink.id)}&code=${encodeURIComponent(trackingCode)}" class="btn btn-primary">💳 ${currentLang === 'ar' ? 'الدفع الإلكتروني الفوري (Paymob / فوري / Stripe)' : 'Pay Online Now (Paymob / Fawry / Stripe)'}</a>
+            <button type="button" class="btn btn-soft" onclick="printOrderReceipt('${order.id}')">🖨️ ${currentLang === 'ar' ? 'طباعة الإيصال والفاتورة' : 'Print Official Receipt'}</button>
+            <button type="button" class="btn btn-outline" onclick="closeModal();quickTrack('${trackingCode}');document.getElementById('trackerSection')?.scrollIntoView({behavior:'smooth'});">🔎 ${currentLang === 'ar' ? 'تتبع الطلب الآن' : 'Track Order Live'}</button>
+          </div>
+        </div>
+      `);
+      renderAll();
+    }
+
+    /* ================= ONLINE PAYMENT SUBMISSION ================= */
+    function openOrderPaymentModal(orderId) {
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.id === orderId);
+      if (!ord) return;
+      const methods = (st.paymentMethods || []).filter(m => m.isEnabled);
+      const isEn = currentLang === 'en';
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-weight:900;">💳 ${isEn ? 'Submit Payment Transfer' : 'تأكيد تحويل دفعة مالية'}</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;font-size:0.85rem;">
+          <div><strong>${ES.esc(ord.trackingCode)}</strong> — ${ES.esc(ord.title)}</div>
+          <div style="margin-top:4px;color:var(--cyan-600);font-weight:900;">${isEn ? 'Remaining Due:' : 'المبلغ المتبقي:'} ${ES.formatMoney(ord.remainingAmount, 'EGP', currentLang)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          ${methods.map(m => `
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:0.82rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${ES.esc(m.name)}</strong>
+                ${m.number ? `<button type="button" class="btn btn-soft btn-xs" onclick="navigator.clipboard?.writeText('${ES.esc(m.number)}');toast('تم نسخ الحساب ✓')">نسخ</button>` : ''}
+              </div>
+              <div style="color:var(--navy-900);font-weight:800;margin-top:3px;" dir="ltr">${ES.esc(m.number)}</div>
+              <small style="color:var(--muted);">${ES.esc(m.instructions)}</small>
+            </div>
+          `).join('')}
+        </div>
+        <form onsubmit="submitOrderPaymentRequest(event, '${ord.id}')">
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${isEn ? 'Payment Method' : 'وسيلة التحويل'}</label>
+              <select class="field-input" id="prMethod">${methods.map(m => `<option value="${ES.esc(m.name)}">${ES.esc(m.name)}</option>`).join('')}</select>
+            </div>
+            <div>
+              <label class="field-label">${isEn ? 'Amount (EGP)' : 'المبلغ المحوّل (ج.م)'}</label>
+              <input class="field-input" type="number" min="1" max="${ord.remainingAmount}" id="prAmount" value="${ord.remainingAmount}" required />
+            </div>
+          </div>
+          <label class="field-label">${isEn ? 'Sender Phone / Reference #' : 'رقم المحفظة / مرجع العملية *'}</label>
+          <input class="field-input" id="prRef" required placeholder="010... / InstaPay Ref" value="${ES.esc(ord.clientPhone)}" />
+          <button type="submit" class="btn btn-primary" style="width:100%;">${isEn ? 'Confirm Transfer Submission ✓' : 'إرسال تأكيد التحويل للمراجعة ✓'}</button>
+        </form>
+      `);
+    }
+
+    function submitOrderPaymentRequest(e, orderId) {
+      e.preventDefault();
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.id === orderId);
+      if (!ord) return;
+      st.paymentRequests = st.paymentRequests || [];
+      st.paymentRequests.unshift({
+        id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+        orderCode: ord.trackingCode,
+        orderId: ord.id,
+        userId: ord.clientId,
+        username: ord.clientName,
+        userPhone: ord.clientPhone,
+        serviceTitle: ord.title,
+        method: document.getElementById('prMethod').value,
+        transferNumber: document.getElementById('prRef').value.trim(),
+        amount: Number(document.getElementById('prAmount').value || ord.remainingAmount),
+        status: 'PENDING',
+        timestamp: new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5)
+      });
+      ES.setState(st);
+      closeModal();
+      toast(currentLang === 'ar' ? 'تم إرسال إشعار التحويل لقسم الحسابات بنجاح ✓' : 'Payment confirmation sent to accounts ✓');
+      renderAll();
+    }
+
+    /* ================= SERVICE CARD & DETAIL ================= */
+    function serviceCardHtml(s) {
+      const isEn = currentLang === 'en';
+      const finalPrice = s.discountPercentage > 0 ? Math.round(s.price * (1 - s.discountPercentage / 100)) : s.price;
+      return `
+        <article class="card">
+          <div class="card-media" onclick="openServiceDetail('${s.id}')">
+            <img src="${ES.esc(s.imageUrl || 'assets/service-embassy.jpg')}" alt="${ES.esc(isEn ? (s.titleEn || s.title) : s.title)}" loading="lazy" onerror="this.src='assets/everest-logo-icon.png'" />
+            <span class="media-tag">${ES.esc(s.category)}</span>
+            ${s.isStampIncluded ? `<span class="media-stamp">${isEn ? 'Certified Seal ✓' : 'ختم معتمد ✓'}</span>` : ''}
+          </div>
+          <div class="card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+              <h3 style="font-size:1.02rem;font-weight:900;color:var(--navy-900);cursor:pointer;" onclick="openServiceDetail('${s.id}')">${ES.esc(isEn ? (s.titleEn || s.title) : s.title)}</h3>
+              <div style="text-align:left;flex-shrink:0;">
+                ${s.discountPercentage > 0 ? `<span class="price-old">${s.price}</span> <span class="discount-tag">-${s.discountPercentage}%</span><br>` : ''}
+                <span class="price-now">${ES.formatMoney(finalPrice, 'EGP', currentLang)}</span>
+                <div style="font-size:0.68rem;color:var(--muted);">${ES.esc(isEn ? (s.unitEn || 'per page') : (s.unitAr || 'للصفحة'))}</div>
+              </div>
+            </div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;flex:1;">${ES.esc(isEn ? (s.descriptionEn || s.description) : s.description)}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+              <small style="color:var(--cyan-600);font-weight:800;">⏱ ${ES.esc(isEn ? (s.turnaroundEn || s.turnaroundAr) : s.turnaroundAr)}</small>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline btn-xs" onclick="openServiceDetail('${s.id}')">${isEn ? 'Details' : 'التفاصيل'}</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="openQuickOrderModal(false, '${ES.esc(s.category)}')">${isEn ? 'Order →' : 'اطلب الآن ←'}</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openServiceDetail(id) {
+      const st = ES.getState();
+      const s = (st.services || []).find(x => x.id === id);
+      if (!s) return;
+      const isEn = currentLang === 'en';
+      const topics = isEn ? (s.topicsEn || s.topics || []) : (s.topics || []);
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="badge badge-info">${ES.esc(s.category)}</span>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <img src="${ES.esc(s.imageUrl || 'assets/service-embassy.jpg')}" style="width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:14px;" />
+        <h3 style="font-size:1.25rem;font-weight:900;color:var(--navy-900);">${ES.esc(isEn ? (s.titleEn || s.title) : s.title)}</h3>
+        <div style="font-size:0.82rem;color:var(--cyan-600);font-weight:800;margin:4px 0 12px;">
+          ✍️ ${ES.esc(s.leadTranslator || 'فريق EVEREST')} • ⏱ ${ES.esc(isEn ? (s.turnaroundEn || s.turnaroundAr) : s.turnaroundAr)} • ${ES.formatMoney(s.price, 'EGP', currentLang)} / ${ES.esc(isEn ? (s.unitEn || 'page') : (s.unitAr || 'صفحة'))}
+        </div>
+        <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:14px;">${ES.esc(isEn ? (s.detailedSummaryEn || s.detailedSummary) : s.detailedSummary)}</p>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:16px;">
+          <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">${isEn ? 'Included Quality Standards:' : 'معايير الجودة المشمولة:'}</strong>
+          ${topics.map(tp => `<div class="spec-item" style="margin-bottom:6px;"><span class="spec-dot">✓</span><span>${ES.esc(tp)}</span></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeModal();openQuickOrderModal(false, '${ES.esc(s.category)}')">📄 ${isEn ? 'Order & Upload File' : 'طلب الخدمة ورفع المستند'}</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal();scrollToCalculator();">${isEn ? 'Calculate Cost' : 'حاسبة السعر'}</button>
+        </div>
+      `);
+    }
+
+    /* ================= CLIENT PORTAL ================= */
+    function renderClientPortal(st, user) {
+      const box = document.getElementById('clientPortalContainer');
+      if (!box) return;
+      const isEn = currentLang === 'en';
+      if (!user) {
+        box.innerHTML = `
+          <div class="panel-card" style="max-width:560px;margin:10px auto;text-align:center;padding:34px 24px;">
+            <div style="font-size:2.4rem;margin-bottom:8px;">📁</div>
+            <h2 style="font-weight:900;color:var(--navy-900);margin-bottom:8px;">${isEn ? 'Sign in to Your Client Workspace' : 'سجّل الدخول لبوابة ملفاتك'}</h2>
+            <p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">${isEn ? 'View all your translation orders, download certified files, and manage invoices in one place.' : 'تابع جميع طلباتك بالمكتب أو أونلاين، وحمّل النسخ المترجمة المختومة واطبع فواتيرك.'}</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="openAuthDialog('login')">${isEn ? 'Sign In' : 'تسجيل الدخول'}</button>
+              <button type="button" class="btn btn-outline" onclick="openAuthDialog('register')">${isEn ? 'Create Account' : 'إنشاء حساب جديد'}</button>
+              <button type="button" class="btn btn-soft" onclick="quickDemoClientLogin()">${isEn ? 'Try Client Account ⚡' : 'دخول سريع بحساب عميل جاهز ⚡'}</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const myOrders = (st.orders || []).filter(o =>
+        o.clientId === user.studentId ||
+        o.clientPhone === user.phone ||
+        o.clientName.toLowerCase() === user.username.toLowerCase()
+      );
+      const totalSpent = myOrders.reduce((s, o) => s + Number(o.paidAmount || 0), 0);
+      const totalDue = myOrders.reduce((s, o) => s + Number(o.remainingAmount || 0), 0);
+
+      box.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong>${myOrders.length}</strong><span>${isEn ? 'Total Orders' : 'إجمالي طلباتك'}</span></div>
+          <div class="kpi-box"><strong style="color:var(--cyan-600);">${myOrders.filter(o => !['DELIVERED', 'CANCELLED'].includes(o.stage)).length}</strong><span>${isEn ? 'In Progress' : 'طلبات قيد التنفيذ'}</span></div>
+          <div class="kpi-box"><strong style="color:var(--green-ink);">${ES.formatMoney(totalSpent, 'EGP', currentLang)}</strong><span>${isEn ? 'Total Paid' : 'إجمالي المدفوع'}</span></div>
+          <div class="kpi-box"><strong style="color:${totalDue > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${ES.formatMoney(totalDue, 'EGP', currentLang)}</strong><span>${isEn ? 'Remaining Balance' : 'المتبقي للسداد'}</span></div>
+        </div>
+
+        <div class="portal-grid">
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="font-weight:900;color:var(--navy-900);">${isEn ? 'Your Translation Orders' : 'طلباتك ومستنداتك'}</h3>
+                <small style="color:var(--muted);">${isEn ? 'Synced in real time with EVEREST office operations' : 'مزامنة لحظية مع فريق العمل في مكتب EVEREST'}</small>
+              </div>
+              <span class="badge badge-info">${myOrders.length} ${isEn ? 'orders' : 'طلب'}</span>
+            </div>
+            ${myOrders.length ? myOrders.map(o => {
+              const stg = ES.getStageMeta(o.stage);
+              return `
+                <div class="order-item-row">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong style="color:var(--navy-900);">${ES.esc(o.title)}</strong>
+                        <span class="badge badge-neutral" dir="ltr">${ES.esc(o.trackingCode)}</span>
+                        <span class="badge" style="background:${stg.bg};color:${stg.color};">${isEn ? stg.labelEn : stg.labelAr}</span>
+                      </div>
+                      <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
+                        ${ES.esc(o.serviceType)} · ${ES.esc(o.sourceLang)} → ${ES.esc(o.targetLang)} · ${o.pageCount} ${isEn ? 'pages' : 'صفحة'} · ${isEn ? 'Due' : 'التسليم'}: ${ES.esc(o.dueDate)}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${o.deliveredFileId ? `<button type="button" class="btn btn-green btn-xs" onclick="downloadOrderDeliverable('${o.id}')">⬇ ${isEn ? 'Download File' : 'تحميل الترجمة'}</button>` : ''}
+                      ${o.remainingAmount > 0 ? `<a href="pay.html?code=${encodeURIComponent(o.trackingCode)}" class="btn btn-primary btn-xs">💳 ${isEn ? 'Pay Now' : 'سداد فوري'} ${ES.formatMoney(o.remainingAmount, 'EGP', currentLang)}</a>` : ''}
+                      <button type="button" class="btn btn-outline btn-xs" onclick="printOrderReceipt('${o.id}')">🖨️ ${isEn ? 'Invoice' : 'الفاتورة'}</button>
+                    </div>
+                  </div>
+                  <div class="progress-track"><i style="width:${stg.progress}%"></i></div>
+                </div>
+              `;
+            }).join('') : `<div style="text-align:center;padding:28px 12px;color:var(--muted);">${isEn ? 'No orders yet. Upload your first document on the right!' : 'لا توجد طلبات مسجلة لحسابك بعد. يمكنك رفع مستندك الأول الآن.'}</div>`}
+          </div>
+
+          <div class="panel-card">
+            <h3 style="font-weight:900;color:var(--navy-900);margin-bottom:6px;">${isEn ? 'Quick New Order' : 'رفع مستند جديد'}</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">${isEn ? 'Attach a document and our office desk receives it immediately.' : 'ارفع ملفك ليصل فوراً لفريق الاستقبال والترجمة.'}</p>
+            <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="openQuickOrderModal()">+ ${isEn ? 'New Translation Order' : 'إنشاء طلب ترجمة ورفع ملف'}</button>
+            <div style="border-top:1px solid var(--border);padding-top:14px;font-size:0.82rem;color:var(--ink-2);">
+              <div style="margin-bottom:6px;"><strong>${ES.esc(user.username)}</strong> (${ES.esc(user.clientType || 'فرد')})</div>
+              <div style="color:var(--muted);">🆔 ${ES.esc(user.studentId)} • 📱 ${ES.esc(user.phone)}</div>
+              <button type="button" class="btn btn-danger btn-xs" style="margin-top:12px;" onclick="ES.setSession(null);renderAll();toast('تم تسجيل الخروج');">${isEn ? 'Sign Out' : 'تسجيل الخروج'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickDemoClientLogin() {
+      const st = ES.getState();
+      const demo = (st.clients || []).find(c => c.studentId === 'EV-DEMO-01') || st.clients[0];
+      if (!demo) return;
+      ES.setSession(demo);
+      renderAll();
+      toast(currentLang === 'ar' ? `تم الدخول بحساب ${demo.username} ✓` : `Signed in as ${demo.username} ✓`);
+    }
+
+    /* ================= RENDER ALL VIEWS ================= */
+    function renderAll() {
+      const st = ES.getState();
+      initCalculatorOptions(st);
+      const isEn = currentLang === 'en';
+      let user = ES.getSession();
+      if (user) {
+        const latest = (st.clients || []).find(c => c.studentId === user.studentId);
+        if (latest) {
+          if (latest.isBlocked) {
+            ES.setSession(null); user = null;
+            toast('تم إيقاف الحساب من الإدارة');
+          } else {
+            user = latest; ES.setSession(user);
+          }
+        }
+      }
+
+      // Notifications & top user
+      const badge = document.getElementById('notifCountBadge');
+      if (st.notifications.length > 0) {
+        badge.textContent = st.notifications.length;
+        badge.style.display = 'grid';
+      } else badge.style.display = 'none';
+      document.getElementById('topUserBtn').textContent = user ? user.username.charAt(0) : '👤';
+
+      // Stats
+      document.getElementById('homeStatsGrid').innerHTML = (st.statistics || []).map(s => `
+        <div class="stat-card">
+          <div class="stat-icon" style="background:${s.bg};color:${s.tint};">${s.icon}</div>
+          <div>
+            <div class="stat-num">${ES.esc(s.count)}</div>
+            <div class="stat-ar">${ES.esc(isEn ? (s.labelEn || s.labelAr) : s.labelAr)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Home Featured Services
+      const featured = (st.services || []).filter(s => s.isFeatured).slice(0, 3);
+      document.getElementById('homeServicesGrid').innerHTML = (featured.length ? featured : st.services.slice(0, 3)).map(serviceCardHtml).join('');
+
+      // All Services View
+      const cats = ['الكل', ...new Set((st.services || []).map(s => s.category))];
+      document.getElementById('serviceCategoriesRow').innerHTML = cats.map(c => `
+        <button type="button" class="chip ${c === selectedCategory ? 'active' : ''}" onclick="selectedCategory='${ES.esc(c)}';renderAll();">${c === 'الكل' && isEn ? 'All' : ES.esc(c)}</button>
+      `).join('');
+      const q = (document.getElementById('serviceSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = (st.services || []).filter(s => {
+        const okCat = selectedCategory === 'الكل' || s.category === selectedCategory;
+        const okQ = !q || s.title.toLowerCase().includes(q) || (s.titleEn || '').toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      document.getElementById('allServicesGrid').innerHTML = filtered.length
+        ? filtered.map(serviceCardHtml).join('')
+        : `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);">${isEn ? 'No matching services found.' : 'لا توجد خدمات مطابقة للبحث.'}</div>`;
+
+      // Testimonials
+      document.getElementById('homeTestimonialsGrid').innerHTML = (st.testimonials || []).map(t => `
+        <article class="panel-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:var(--navy-900);color:#fff;display:grid;place-items:center;font-weight:900;">${ES.esc(t.name.charAt(0))}</div>
+            <div>
+              <strong style="font-size:0.92rem;color:var(--navy-900);">${ES.esc(t.name)}</strong>
+              <div style="font-size:0.75rem;color:var(--muted);">${ES.esc(t.role)}</div>
+            </div>
+          </div>
+          <div style="color:var(--gold-500);margin-bottom:6px;letter-spacing:2px;">${'★'.repeat(t.rating || 5)}</div>
+          <p style="font-size:0.85rem;color:var(--ink-2);line-height:1.7;">"${ES.esc(t.comment)}"</p>
+        </article>
+      `).join('');
+
+      // Team
+      const team = (st.translators || []).filter(t => t.isVisible !== false && !t.isBanned);
+      document.getElementById('teamGrid').innerHTML = team.map(t => `
+        <article class="inst-card">
+          <div class="inst-head">
+            <img class="inst-avatar" src="${ES.esc(t.imageUrl || 'assets/everest-logo-icon.png')}" alt="${ES.esc(t.name)}" />
+            <div>
+              <h3 style="font-size:1.02rem;font-weight:900;color:var(--navy-900);">${ES.esc(isEn ? (t.nameEn || t.name) : t.name)}</h3>
+              <div style="font-size:0.78rem;color:var(--cyan-600);font-weight:800;">${ES.esc(isEn ? (t.titleEn || t.title) : t.title)}</div>
+              <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge ${t.availability === 'متاح' ? 'badge-success' : 'badge-warn'}">${ES.esc(t.availability)}</span>
+                <span class="badge badge-gold">★ ${t.rating || 4.9}</span>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.83rem;color:var(--muted);">${ES.esc(t.bio)}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${(t.languages || []).map(l => `<span class="badge badge-info">${ES.esc(l)}</span>`).join('')}
+          </div>
+          <div>${(t.specializations || []).map(sp => `<div class="spec-item" style="margin-bottom:4px;"><span class="spec-dot">✓</span><span>${ES.esc(sp)}</span></div>`).join('')}</div>
+        </article>
+      `).join('');
+
+      // Projects
+      document.getElementById('projectsGrid').innerHTML = (st.projects || []).filter(p => p.isLive !== false).map(p => `
+        <article class="card">
+          <div class="card-media"><img src="${ES.esc(p.imageUrl || 'assets/service-legal.jpg')}" alt="${ES.esc(p.title)}" loading="lazy" /><span class="media-tag">${ES.esc(p.category)}</span></div>
+          <div class="card-pad">
+            <h3 style="font-weight:900;color:var(--navy-900);margin-bottom:6px;">${ES.esc(isEn ? (p.titleEn || p.title) : p.title)}</h3>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;flex:1;">${ES.esc(isEn ? (p.descriptionEn || p.description) : p.description)}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              ${(p.technologies || []).map(tag => `<span class="badge badge-neutral">${ES.esc(tag)}</span>`).join('')}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openQuickOrderModal(false, '${ES.esc(p.category)}')">${isEn ? 'Request Similar Project →' : 'اطلب مشروعاً مشابهاً ←'}</button>
+          </div>
+        </article>
+      `).join('');
+
+      // About & Footer
+      const info = st.companyInfo;
+      document.getElementById('aboutBannerSlogan').textContent = isEn ? (info.sloganEn || info.slogan) : info.slogan;
+      document.getElementById('aboutSlogan').textContent = isEn ? (info.sloganEn || info.slogan) : info.slogan;
+      document.getElementById('aboutDesc1').textContent = isEn ? (info.description1En || info.description1) : info.description1;
+      document.getElementById('aboutDesc2').textContent = isEn ? (info.description2En || info.description2) : info.description2;
+      document.getElementById('aboutPillsGrid').innerHTML = (st.aboutPills || []).map(p => `
+        <div style="background:var(--surface-2);border:1px solid var(--border);padding:12px 14px;border-radius:12px;font-weight:800;font-size:0.84rem;display:flex;align-items:center;gap:8px;">
+          <span>${p.icon}</span><span>${ES.esc(isEn ? (p.textEn || p.text) : p.text)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('officeInfoCards').innerHTML = `
+        <div class="panel-card">
+          <h3 style="font-weight:900;color:var(--navy-900);margin-bottom:10px;">📍 ${isEn ? 'Office Location & Hours' : 'المقر ومواعيد العمل'}</h3>
+          <p style="font-size:0.88rem;color:var(--ink-2);margin-bottom:8px;">${ES.esc(isEn ? (info.locationEn || info.location) : info.location)}</p>
+          <p style="font-size:0.84rem;color:var(--cyan-600);font-weight:800;">🕒 ${ES.esc(isEn ? (info.workingHoursEn || info.workingHours) : info.workingHours)}</p>
+        </div>
+        <div class="panel-card">
+          <h3 style="font-weight:900;color:var(--navy-900);margin-bottom:10px;">📞 ${isEn ? 'Direct Desk Contact' : 'تواصل مباشر مع الاستقبال'}</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
+            <div><strong>${isEn ? 'Phone' : 'الهاتف'}:</strong> <a href="tel:${ES.esc(info.phone)}" dir="ltr">${ES.esc(info.phone)}</a></div>
+            <div><strong>${isEn ? 'Email' : 'البريد'}:</strong> <a href="mailto:${ES.esc(info.email)}">${ES.esc(info.email)}</a></div>
+            <div style="margin-top:4px;"><button type="button" class="btn btn-green btn-sm" onclick="openWhatsAppGeneral()">💬 ${isEn ? 'Chat on WhatsApp' : 'محادثة واتساب فورية'}</button></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('faqsContainer').innerHTML = (st.faqs || []).map(f => `
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span>${ES.esc(isEn ? (f.questionEn || f.question) : f.question)}</span><span style="color:var(--cyan-600);">⌄</span></div>
+          <div class="faq-a">${ES.esc(isEn ? (f.answerEn || f.answer) : f.answer)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('footerAddress').textContent = isEn ? (info.locationEn || info.location) : info.location;
+      document.getElementById('footerHours').textContent = isEn ? (info.workingHoursEn || info.workingHours) : info.workingHours;
+      const srv = ES.getServerStatus();
+      const dbTag = srv.connected ? (isEn ? ' • 🟢 Live SQLite DB' : ' • 🟢 قاعدة بيانات SQLite متصلة') : '';
+      document.getElementById('footerReg').textContent = `${info.commercialReg || ''} • ${info.taxNumber || ''}${dbTag}`;
+
+      renderClientPortal(st, user);
+      renderAttendance(st);
+      calculateQuote();
+      if (window.EverestMotion?.initScrollReveal) {
+        requestAnimationFrame(() => window.EverestMotion.initScrollReveal());
+      }
+    }
+
+    /* ================= STAFF SMART ATTENDANCE ================= */
+    function renderAttendance(st) {
+      const box = document.getElementById('attendanceContainer');
+      if (!box) return;
+      if (!isAttendanceAuth) {
+        box.innerHTML = `
+          <div class="att-card">
+            <div style="font-size:2.3rem;margin-bottom:8px;">🔐</div>
+            <h3 style="font-weight:900;margin-bottom:6px;">تصريح دخول نظام حضور الموظفين</h3>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">بيانات الدخول: <strong>EVEREST</strong> / <strong>PREVIEW-ONLY</strong> (أو كود الموظف)</p>
+            <input class="field-input" id="attAuthUser" value="EVEREST" placeholder="اسم المشرف أو كود الموظف" />
+            <input class="field-input" type="password" id="attAuthPass" value="PREVIEW-ONLY" placeholder="كلمة المرور" />
+            <button type="button" class="btn btn-primary" style="width:100%;" onclick="verifyAttendanceAuth()">فتح بوابة البصمة ✓</button>
+          </div>`;
+        return;
+      }
+      const staff = st.translators || [];
+      const selectedId = window._attStaffId || (staff[0]?.trainerId || 'TR-EV105');
+      const emp = staff.find(t => t.trainerId === selectedId) || { trainerId: 'TR-EV105', name: 'موظف EVEREST' };
+      const today = new Date().toISOString().slice(0, 10);
+      const todayIn = st.attendanceRecords.find(r => r.employeeId === emp.trainerId && r.workingDate === today && !r.isCheckOut);
+      const todayOut = st.attendanceRecords.find(r => r.employeeId === emp.trainerId && r.workingDate === today && r.isCheckOut);
+      const alreadyDone = attCheckOutMode ? !!todayOut : !!todayIn;
+      const myHistory = st.attendanceRecords.filter(r => r.employeeId === emp.trainerId).slice(0, 6);
+
+      box.innerHTML = `
+        <div class="att-card">
+          <h2 style="font-weight:900;">البصمة الذكية للموظفين والمترجمين</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin:4px 0 14px;">مواعيد الحضور: ${st.attendanceConfig.startTime} - ${st.attendanceConfig.endTime} | الانصراف: ${st.attendanceConfig.departureTime}</p>
+          <select class="field-input" onchange="window._attStaffId=this.value;renderAll();">
+            ${staff.map(t => `<option value="${ES.esc(t.trainerId)}" ${t.trainerId === emp.trainerId ? 'selected' : ''}>${ES.esc(t.name)} (${ES.esc(t.trainerId)})</option>`).join('')}
+          </select>
+          <div style="display:flex;justify-content:center;gap:8px;margin-bottom:10px;">
+            <button type="button" class="chip ${!attCheckOutMode ? 'active' : ''}" onclick="attCheckOutMode=false;renderAll();">تسجيل حضور</button>
+            <button type="button" class="chip ${attCheckOutMode ? 'active' : ''}" onclick="attCheckOutMode=true;renderAll();">تسجيل انصراف</button>
+          </div>
+          <div class="orb-ring">
+            <button type="button" class="orb-btn ${alreadyDone ? 'done' : (attCheckOutMode ? 'checkout' : '')}" onclick="${alreadyDone ? '' : `recordFingerprint('${ES.esc(emp.trainerId)}','${ES.esc(emp.name)}')`}">
+              ${alreadyDone ? '✓' : '☝️'}
+            </button>
+          </div>
+          <p style="font-weight:800;color:${alreadyDone ? 'var(--green-ink)' : 'var(--navy-900)'};margin-bottom:14px;">
+            ${alreadyDone ? `تم تسجيل ${attCheckOutMode ? 'الانصراف' : 'الحضور'} اليوم بنجاح ✓` : `اضغط لتسجيل ${attCheckOutMode ? 'الانصراف' : 'الحضور'} الآن`}
+          </p>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;">
+            <label style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:6px;">📸 توثيق صورة سيلفي (اختياري)</label>
+            <input type="file" accept="image/*" capture="user" onchange="handleSelfieFile(event)" style="font-size:0.78rem;" />
+            ${capturedSelfieDataUrl ? `<img src="${capturedSelfieDataUrl}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;margin:8px auto 0;border:2px solid var(--cyan-500);" />` : ''}
+          </div>
+          ${myHistory.length ? `
+            <div style="text-align:right;border-top:1px solid var(--border);padding-top:12px;">
+              <strong style="font-size:0.86rem;">أحدث السجلات (${myHistory.length})</strong>
+              ${myHistory.map(r => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:0.8rem;">
+                  <div><strong>${r.isCheckOut ? 'انصراف' : 'حضور'}</strong> · <span style="color:var(--muted);">${ES.esc(r.attemptTimestamp)}</span></div>
+                  <span class="badge ${r.isCheckOut ? 'badge-warn' : (r.delayMinutes > 0 ? 'badge-danger' : 'badge-success')}">${ES.esc(r.status)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    }
+
+    function verifyAttendanceAuth() {
+      const u = document.getElementById('attAuthUser').value.trim().toLowerCase();
+      const p = document.getElementById('attAuthPass').value.trim().toLowerCase();
+      if ((u === 'everest' || u.startsWith('tr-')) && p === 'preview-only') {
+        isAttendanceAuth = true;
+        sessionStorage.setItem('everest_att_auth_v3', '1');
+        renderAll();
+        toast('تم فتح نظام الحضور والانصراف ✓');
+      } else toast('بيانات الدخول غير صحيحة');
+    }
+
+    function handleSelfieFile(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { capturedSelfieDataUrl = r.result; renderAll(); };
+      r.readAsDataURL(f);
+    }
+
+    function recordFingerprint(empId, empName) {
+      const st = ES.getState();
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const ts = `${today} ${now.toTimeString().slice(0, 5)}`;
+      if (attCheckOutMode) {
+        ES.playTone('checkout');
+        st.attendanceRecords.unshift({ id: 'ATT-' + Date.now(), employeeId: empId, employeeName: empName, workingDate: today, attemptTimestamp: ts, status: 'انصراف رسمي', isCheckOut: true, delayMinutes: 0, selfieUri: capturedSelfieDataUrl });
+      } else {
+        const [eh, em] = (st.attendanceConfig.endTime || '09:15').split(':').map(Number);
+        const delay = Math.max(0, (now.getHours() * 60 + now.getMinutes()) - (eh * 60 + (em || 0)));
+        ES.playTone(delay === 0 ? 'checkin' : 'late');
+        st.attendanceRecords.unshift({ id: 'ATT-' + Date.now(), employeeId: empId, employeeName: empName, workingDate: today, attemptTimestamp: ts, status: delay === 0 ? 'حاضر في الموعد' : `تأخير (${delay} دقيقة)`, isCheckOut: false, delayMinutes: delay, selfieUri: capturedSelfieDataUrl });
+      }
+      ES.logAudit(st, empName, attCheckOutMode ? 'تسجيل انصراف' : 'تسجيل حضور', empId);
+      ES.setState(st);
+      capturedSelfieDataUrl = '';
+      renderAll();
+      toast('تم تسجيل البصمة ومزامنتها مع الإدارة ✓');
+    }
+
+    /* ================= AUTH, OPINIONS, NOTIFICATIONS ================= */
+    function openAccountOrAuth() {
+      const user = ES.getSession();
+      if (user) { setTab('portal'); return; }
+      openAuthDialog('login');
+    }
+
+    function openAuthDialog(mode = 'login') {
+      const isEn = currentLang === 'en';
+      const govs = Object.keys(ES.EGYPT_GOVS).map(g => `<option value="${g}">${g}</option>`).join('');
+      openModal(`
+        <div style="display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px;">
+          <button type="button" class="btn btn-sm" style="flex:1;background:${mode === 'login' ? 'var(--navy-900)' : 'transparent'};color:${mode === 'login' ? '#fff' : 'var(--muted)'};" onclick="openAuthDialog('login')">${isEn ? 'Sign In' : 'تسجيل الدخول'}</button>
+          <button type="button" class="btn btn-sm" style="flex:1;background:${mode === 'register' ? 'var(--navy-900)' : 'transparent'};color:${mode === 'register' ? '#fff' : 'var(--muted)'};" onclick="openAuthDialog('register')">${isEn ? 'Create Account' : 'إنشاء حساب'}</button>
+        </div>
+        ${mode === 'login' ? `
+          <form onsubmit="handleClientLogin(event)">
+            <label class="field-label">${isEn ? 'Username or Phone' : 'اسم المستخدم أو رقم الهاتف'}</label>
+            <input class="field-input" id="lUser" required value="EVEREST-CLIENT" />
+            <label class="field-label">${isEn ? 'Password' : 'كلمة المرور'}</label>
+            <input class="field-input" type="password" id="lPass" required value="PREVIEW-ONLY" />
+            <button type="submit" class="btn btn-primary" style="width:100%;">${isEn ? 'Sign In' : 'دخول إلى بوابة العميل'}</button>
+            <p style="font-size:0.76rem;color:var(--muted);text-align:center;margin-top:12px;">
+              عميل: <strong>EVEREST-CLIENT</strong> / <strong>PREVIEW-ONLY</strong><br>
+              إدارة المكتب: <strong>EVEREST-DEMO</strong> / <strong>PREVIEW-ONLY</strong>
+            </p>
+          </form>
+        ` : `
+          <form onsubmit="handleClientRegister(event)">
+            <input class="field-input" id="rName" required placeholder="${isEn ? 'Full Name or Company *' : 'الاسم بالكامل أو اسم الشركة *'}" />
+            <div class="grid-2">
+              <input class="field-input" id="rPhone" required placeholder="${isEn ? 'Phone / WhatsApp *' : 'رقم الهاتف *'}" />
+              <select class="field-input" id="rType"><option value="فرد">عميل فرد</option><option value="شركة">حساب شركات B2B</option></select>
+            </div>
+            <div class="grid-2">
+              <input class="field-input" type="email" id="rEmail" placeholder="${isEn ? 'Email' : 'البريد الإلكتروني'}" />
+              <select class="field-input" id="rGov">${govs}</select>
+            </div>
+            <input class="field-input" type="password" id="rPass" required placeholder="${isEn ? 'Password (6+ chars) *' : 'كلمة المرور (6 أحرف على الأقل) *'}" />
+            <button type="submit" class="btn btn-primary" style="width:100%;">${isEn ? 'Create Client Account ✓' : 'إنشاء الحساب والدخول ✓'}</button>
+          </form>
+        `}
+      `);
+    }
+
+    function handleClientLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('lUser').value.trim();
+      const p = document.getElementById('lPass').value.trim();
+      const st = ES.getState();
+      if (u.toLowerCase() === 'everest-demo' && p.toLowerCase() === 'preview-only') {
+        ES.setAdminSession({ username: 'EVEREST-DEMO', role: 'SUPER_ADMIN', allowedSections: null });
+        window.location.href = 'admin.html';
+        return;
+      }
+      const sub = (st.subAdmins || []).find(s => s.username.toLowerCase() === u.toLowerCase() && s.password === p && !s.isBlocked);
+      if (sub) {
+        ES.setAdminSession({ username: sub.username, role: 'SUB_ADMIN', roleTitle: sub.roleTitle || 'موظف', allowedSections: sub.allowedSections, actions: sub.actions || {} });
+        window.location.href = 'admin.html';
+        return;
+      }
+      const client = (st.clients || []).find(c => (c.username.toLowerCase() === u.toLowerCase() || c.phone === u || c.studentId.toLowerCase() === u.toLowerCase()) && c.password === p);
+      if (!client) return toast('بيانات الدخول غير صحيحة');
+      if (client.isBlocked) return toast('تم إيقاف الحساب من الإدارة');
+      ES.setSession(client);
+      closeModal();
+      setTab('portal');
+      toast(`أهلاً بك يا ${client.username} ✓`);
+    }
+
+    function handleClientRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('rName').value.trim();
+      const phone = document.getElementById('rPhone').value.trim();
+      const pass = document.getElementById('rPass').value;
+      if (pass.length < 6) return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+      const st = ES.getState();
+      const newClient = {
+        id: 'CL-' + Date.now(),
+        studentId: ES.generateUniqueId('EV-CL'),
+        username: name,
+        nationalId: '',
+        phone,
+        email: document.getElementById('rEmail').value.trim(),
+        governorate: document.getElementById('rGov').value,
+        city: '',
+        clientType: document.getElementById('rType').value,
+        companyName: document.getElementById('rType').value === 'شركة' ? name : '',
+        isVip: false,
+        registeredDate: new Date().toISOString().slice(0, 10),
+        profilePictureUri: '',
+        password: pass,
+        isBlocked: false,
+        currentActivity: 'عميل جديد عبر الموقع',
+        notes: '',
+        role: 'CLIENT'
+      };
+      st.clients.unshift(newClient);
+      ES.setState(st);
+      ES.setSession(newClient);
+      closeModal();
+      setTab('portal');
+      toast(`تم إنشاء حسابك بنجاح — كود العميل: ${newClient.studentId}`);
+    }
+
+    function openNotificationsDialog() {
+      const st = ES.getState();
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="font-weight:900;">🔔 ${currentLang === 'ar' ? 'إشعارات وتنبيهات EVEREST' : 'EVEREST Notifications'}</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        ${(st.notifications || []).length ? st.notifications.map(n => `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <strong>${ES.esc(n.title)}</strong>
+              ${n.priority === 'PROMO' ? '<span class="badge badge-gold">عرض</span>' : '<span class="badge badge-info">تحديث</span>'}
+            </div>
+            <p style="font-size:0.84rem;color:var(--ink-2);">${ES.esc(n.content)}</p>
+            <small style="color:var(--muted);">${new Date(n.timestamp).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US')}</small>
+          </div>
+        `).join('') : '<p style="text-align:center;color:var(--muted);padding:20px;">لا توجد إشعارات حالياً</p>'}
+      `);
+    }
+
+    function openAddOpinionDialog() {
+      const user = ES.getSession();
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-weight:900;">⭐ ${currentLang === 'ar' ? 'شاركنا تجربتك مع EVEREST' : 'Share Your Experience'}</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <form onsubmit="saveOpinion(event)">
+          <input class="field-input" id="opName" required placeholder="${currentLang === 'ar' ? 'الاسم *' : 'Your Name *'}" value="${user ? ES.esc(user.username) : ''}" />
+          <input class="field-input" id="opRole" placeholder="${currentLang === 'ar' ? 'المسمى الوظيفي أو الجهة' : 'Role or Organization'}" />
+          <select class="field-input" id="opRating"><option value="5">★★★★★ (5/5)</option><option value="4">★★★★ (4/5)</option><option value="3">★★★ (3/5)</option></select>
+          <textarea class="field-input" id="opComment" rows="3" required placeholder="${currentLang === 'ar' ? 'اكتب تقييمك هنا...' : 'Write your review...'}"></textarea>
+          <button type="submit" class="btn btn-primary" style="width:100%;">${currentLang === 'ar' ? 'نشر التقييم ✓' : 'Publish Review ✓'}</button>
+        </form>
+      `);
+    }
+
+    function saveOpinion(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.testimonials.unshift({
+        id: Date.now(),
+        name: document.getElementById('opName').value.trim(),
+        role: document.getElementById('opRole').value.trim() || 'عميل EVEREST',
+        rating: Number(document.getElementById('opRating').value || 5),
+        comment: document.getElementById('opComment').value.trim()
+      });
+      ES.setState(st);
+      closeModal();
+      renderAll();
+      toast('شكراً لك! تم نشر تقييمك بنجاح ✓');
+    }
+
+    function openWhatsAppGeneral() {
+      const st = ES.getState();
+      const num = ES.normalizePhone(st.companyInfo.whatsapp || st.companyInfo.phone);
+      if (!num) return toast('يرجى إضافة رقم واتساب المكتب من لوحة الإدارة');
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent('مرحباً فريق EVEREST، أرغب في الاستفسار عن خدمات الترجمة المعتمدة.')}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // Subtle 3D tilt on Hero Emblem
+    (function initEmblem() {
+      const el = document.getElementById('heroEmblem');
+      if (!el) return;
+      el.addEventListener('mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width - 0.5) * 16;
+        const y = ((e.clientY - r.top) / r.height - 0.5) * -16;
+        el.style.transform = `perspective(420px) rotateX(${y}deg) rotateY(${x}deg) scale(1.03)`;
+      });
+      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+    })();
+
+    ES.onSync(() => {
+      renderAll();
+      if (lastTrackedCode) renderTrackedOrder(lastTrackedCode);
+    });
+    renderAll();
+  </script>
+  <script src="everest-bg.js"></script>
+</body>
+</html>

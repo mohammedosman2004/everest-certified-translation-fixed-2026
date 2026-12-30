@@ -1,0 +1,13 @@
+{
+  "name": "everest-translation-enterprise-os",
+  "version": "5.0.0",
+  "description": "EVEREST Global Certified Translation — Full-Stack Enterprise Institution Management OS with SQLite Database, Real Payment APIs (Paymob/Stripe/Fawry), Maker-Checker Approvals & Staff AI Copilot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "PROPRIETARY"
+}

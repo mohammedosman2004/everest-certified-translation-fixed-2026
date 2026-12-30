@@ -1,0 +1,126 @@
+name: Build EVEREST Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      live_url:
+        description: 'Live EVEREST HTTPS URL (synced in real time with the website)'
+        required: true
+        type: string
+      app_version:
+        description: 'APK version name (e.g. 1.0.0)'
+        required: false
+        default: '1.0.0'
+        type: string
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & build web assets
+        run: |
+          npm install
+          npm run build
+
+      - name: Initialize Capacitor Android project
+        env:
+          EVEREST_LIVE_URL: ${{ github.event.inputs.live_url }}
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure EVEREST Android branding & permissions
+        run: |
+          # Ensure internet and GPS geolocation permissions for live sync & attendance
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "ACCESS_FINE_LOCATION" "$MANIFEST"; then
+            sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>/' "$MANIFEST"
+          fi
+          # Copy EVEREST app icon into Android launcher mipmaps
+          for dir in android/app/src/main/res/mipmap-*; do
+            if [ -d "$dir" ]; then
+              cp public/pwa-512x512.png "$dir/ic_launcher.png" || true
+              cp public/pwa-512x512.png "$dir/ic_launcher_round.png" || true
+              cp public/pwa-maskable-512x512.png "$dir/ic_launcher_foreground.png" || true
+            fi
+          done
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo 'Missing ANDROID_KEYSTORE_BASE64 repository secret.' && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo 'Missing ANDROID_KEYSTORE_PASSWORD repository secret.' && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo 'Missing ANDROID_KEY_ALIAS repository secret.' && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo 'Missing ANDROID_KEY_PASSWORD repository secret.' && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/everest-release.keystore
+          cat > android/keystore.properties <<EOF
+          storeFile=everest-release.keystore
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          if 'keystore.properties' not in s:
+              marker = 'android {'
+              index = s.find(marker)
+              if index < 0:
+                  raise SystemExit('Could not locate android block in generated Gradle file.')
+              setup = "def keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file('keystore.properties')\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n\n"
+              s = s[:index] + setup + s[index:]
+          if 'signingConfigs {' not in s:
+              signing = [
+                  '    signingConfigs {',
+                  '        release {',
+                  "            storeFile file(keystoreProperties['storeFile'])",
+                  "            storePassword keystoreProperties['storePassword']",
+                  "            keyAlias keystoreProperties['keyAlias']",
+                  "            keyPassword keystoreProperties['keyPassword']",
+                  '        }',
+                  '    }',
+                  '',
+                  '    buildTypes {',
+              ]
+              s = s.replace('    buildTypes {', '\n'.join(signing))
+          if 'signingConfig signingConfigs.release' not in s:
+              s = s.replace('            minifyEnabled false', '            minifyEnabled false\n            signingConfig signingConfigs.release')
+          p.write_text(s)
+          PY
+
+      - name: Build signed release Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../EVEREST-Translation-${{ github.event.inputs.app_version }}.apk
+
+      - name: Upload EVEREST Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVEREST-Translation-Release-APK-${{ github.event.inputs.app_version }}
+          path: EVEREST-Translation-*.apk
+          retention-days: 90

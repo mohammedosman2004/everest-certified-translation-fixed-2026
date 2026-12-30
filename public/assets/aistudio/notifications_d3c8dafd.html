@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز إدارة الإشعارات | EVEREST</title>
+  <link rel="icon" type="image/png" href="assets/everest-logo-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="loginBox" class="admin-login">
+    <canvas class="everest-bg-canvas" data-everest-bg data-anchor=".notif-crest"></canvas>
+    <form class="adm-card" style="max-width:410px;width:100%;padding:28px;border-radius:22px;" onsubmit="doNotifLogin(event)">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div class="hero-emblem notif-crest" style="width:108px;height:108px;margin-bottom:12px;">
+          <div class="crest-img-wrap"><img src="assets/everest-logo-icon.png" alt="EVEREST" /></div>
+        </div>
+        <h2 style="font-weight:900;color:var(--navy-900);">مركز إدارة الإشعارات</h2>
+        <small style="color:var(--muted);">بيانات الدخول: <strong>EVEREST-NOTIFY</strong> / <strong>PREVIEW-ONLY</strong></small>
+      </div>
+      <label class="field-label">اسم المستخدم</label>
+      <input class="field-input" id="nu" value="EVEREST-NOTIFY" required />
+      <label class="field-label">كلمة المرور</label>
+      <input class="field-input" type="password" id="np" value="PREVIEW-ONLY" required />
+      <button type="submit" class="btn btn-primary" style="width:100%;">دخول إلى بوابة الإشعارات 🔔</button>
+      <div style="text-align:center;margin-top:14px;">
+        <a href="index.html" style="color:var(--cyan-600);font-weight:800;text-decoration:none;font-size:0.84rem;">← العودة للموقع الرئيسي</a>
+      </div>
+    </form>
+  </div>
+
+  <div id="mainBox" style="display:none;max-width:820px;margin:0 auto;padding:24px 16px;">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="assets/everest-logo-icon.png" alt="EVEREST" style="width:44px;height:44px;border-radius:50%;background:#051121;padding:2px;" />
+        <div>
+          <strong style="font-size:1.08rem;color:var(--navy-900);">EVEREST</strong>
+          <div style="font-size:0.76rem;color:var(--cyan-600);font-weight:800;">مركز إرسال وإدارة الإشعارات</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-soft btn-sm">الموقع ↗</a>
+        <a href="admin.html" class="btn btn-outline btn-sm">لوحة الإدارة ⚙</a>
+        <button type="button" class="btn btn-danger btn-sm" onclick="location.reload()">خروج</button>
+      </div>
+    </div>
+
+    <form class="adm-card" onsubmit="sendNotif(event)">
+      <h3 style="font-weight:900;margin-bottom:12px;">إرسال إشعار جديد</h3>
+      <div class="grid-2">
+        <input class="field-input" id="tInp" required placeholder="عنوان الإشعار *" />
+        <select class="field-input" id="pInp">
+          <option value="INFO">📢 تحديث عام</option>
+          <option value="PROMO">✨ عرض خاص / خصم</option>
+        </select>
+      </div>
+      <textarea class="field-input" id="cInp" rows="3" required placeholder="نص الإشعار (يظهر فوراً في جرس التنبيهات بالموقع) *"></textarea>
+      <input class="field-input" id="iInp" placeholder="رابط صورة مرفقة (اختياري)" />
+      <button type="submit" class="btn btn-primary" style="width:100%;">+ نشر الإشعار ومزامنته فوراً 🔔</button>
+    </form>
+
+    <div class="adm-card">
+      <h3 style="font-weight:900;margin-bottom:12px;">سجل الإشعارات النشطة</h3>
+      <div id="nList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    const ES = window.EverestStore;
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+    function doNotifLogin(e) {
+      e.preventDefault();
+      const u = nu.value.trim().toLowerCase(), p = np.value.trim().toLowerCase();
+      if ((u === 'everest-notify' || u === 'everest-demo') && p === 'preview-only') {
+        loginBox.style.display = 'none'; mainBox.style.display = 'block'; renderList();
+      } else toast('بيانات الدخول غير صحيحة');
+    }
+    function renderList() {
+      const st = ES.getState();
+      nList.innerHTML = (st.notifications || []).map(n => `
+        <div style="padding:12px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong>${ES.esc(n.title)}</strong>
+              <span class="badge ${n.priority === 'PROMO' ? 'badge-gold' : 'badge-info'}">${n.priority === 'PROMO' ? 'عرض' : 'تحديث'}</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:3px;">${ES.esc(n.content)}</p>
+            <small style="color:#94a3b8;">${new Date(n.timestamp).toLocaleString('ar-EG')}</small>
+          </div>
+          <button type="button" class="btn btn-danger btn-xs" onclick="delN('${n.id}')">حذف</button>
+        </div>
+      `).join('') || '<p style="text-align:center;color:var(--muted);padding:16px;">لا توجد إشعارات حالياً</p>';
+    }
+    function sendNotif(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.notifications.unshift({
+        id: 'nf_' + Date.now(), title: tInp.value.trim(), content: cInp.value.trim(),
+        priority: pInp.value, targetClientId: 'ALL', imageUrl: iInp.value.trim(), timestamp: Date.now()
+      });
+      ES.setState(st); e.target.reset(); renderList(); toast('تم نشر الإشعار ومزامنته مع الموقع 🔔');
+    }
+    function delN(id) {
+      const st = ES.getState();
+      st.notifications = st.notifications.filter(n => n.id !== id);
+      ES.setState(st); renderList();
+    }
+    const adm = ES.getAdminSession();
+    if (adm && (adm.role === 'NOTIF_ADMIN' || adm.role === 'SUPER_ADMIN')) {
+      loginBox.style.display = 'none'; mainBox.style.display = 'block'; renderList();
+    }
+    ES.onSync(() => { if (mainBox.style.display === 'block') renderList(); });
+  </script>
+  <script src="everest-bg.js"></script>
+</body>
+</html>

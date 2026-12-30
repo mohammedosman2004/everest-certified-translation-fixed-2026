@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الدفع الإلكتروني الآمنة | EVEREST Payment Checkout</title>
+  <link rel="icon" type="image/png" href="assets/everest-logo-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Living Animated Payment Hero -->
+  <header class="pay-hero">
+    <canvas class="everest-bg-canvas" data-everest-bg data-anchor=".pay-crest"></canvas>
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+        <a href="index.html" class="brand-cluster">
+          <img src="assets/everest-logo-icon.png" alt="EVEREST" />
+          <div>
+            <span class="brand-title">EVEREST PAY</span>
+            <span class="brand-sub">بوابة الدفع الإلكتروني المعتمدة · 256-bit TLS</span>
+          </div>
+        </a>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-gold" id="apiModeBadge">● Sandbox API Live</span>
+          <a href="index.html" class="btn btn-glass btn-sm">← العودة للموقع</a>
+        </div>
+      </div>
+
+      <div style="text-align:center;max-width:680px;margin:0 auto;">
+        <div class="hero-emblem pay-crest" style="width:94px;height:94px;margin-bottom:14px;">
+          <div class="crest-img-wrap"><img src="assets/everest-logo-icon.png" alt="EVEREST Crest" /></div>
+        </div>
+        <h1 style="font-size:clamp(1.4rem,2.8vw,2rem);font-weight:900;margin-bottom:6px;">سداد الفاتورة الإلكترونية الآمن</h1>
+        <p style="color:#cbd9ea;font-size:0.88rem;">اختر وسيلة الدفع المفضلة لديك (بطاقات بنكية Paymob / Stripe / Tap، كود فوري، أو إنستاباي) مع تفعيل فوري للإيصال الرسمي.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="pay-shell" id="payShell"></main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-store.js"></script>
+  <script src="everest-bg.js"></script>
+  <script>
+    const ES = window.EverestStore;
+    const params = new URLSearchParams(window.location.search);
+    let activeLinkId = params.get('link') || '';
+    let activeOrderCode = params.get('code') || '';
+    let selectedProvider = 'paymob';
+    let appliedPromo = null; // { code, discount, promo }
+    let completedTx = null;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window._pt);
+      window._pt = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+
+    function resolveTarget(st) {
+      let link = activeLinkId ? (st.paymentLinks || []).find(l => l.id === activeLinkId) : null;
+      let order = null;
+      if (link) {
+        order = (st.orders || []).find(o => o.id === link.orderId || o.trackingCode === link.orderCode);
+      } else if (activeOrderCode) {
+        order = (st.orders || []).find(o => o.trackingCode.toUpperCase() === activeOrderCode.toUpperCase());
+        link = (st.paymentLinks || []).find(l => l.orderCode.toUpperCase() === activeOrderCode.toUpperCase() && l.status === 'ACTIVE');
+      } else {
+        link = (st.paymentLinks || []).find(l => l.status === 'ACTIVE') || null;
+        if (link) order = (st.orders || []).find(o => o.id === link.orderId || o.trackingCode === link.orderCode);
+        else order = (st.orders || []).find(o => Number(o.remainingAmount) > 0) || st.orders[0];
+      }
+      return { link, order };
+    }
+
+    function renderCheckout() {
+      const st = ES.getState();
+      const cfg = st.paymentApiConfig;
+      document.getElementById('apiModeBadge').textContent = cfg.mode === 'LIVE' ? '● Production API Active' : '● Gateway API Connected (Sandbox)';
+
+      const { link, order } = resolveTarget(st);
+      const shell = document.getElementById('payShell');
+
+      if (completedTx) {
+        shell.innerHTML = `
+          <div class="adm-card" style="grid-column:1/-1;max-width:680px;margin:0 auto;width:100%;text-align:center;padding:34px 26px;">
+            <div style="width:74px;height:74px;border-radius:50%;background:var(--green-bg);color:var(--green-ink);display:grid;place-items:center;font-size:2.2rem;margin:0 auto 14px;">✓</div>
+            <span class="badge badge-success" style="margin-bottom:8px;">تم السداد والتأكيد عبر API بنجاح</span>
+            <h2 style="font-weight:900;color:var(--navy-900);margin-bottom:6px;">شكراً لك! تم استلام دفعتك بنجاح</h2>
+            <p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">تم تحديث حالة الطلب وترحيل القيمة للخزينة وإصدار الإيصال المعتمد لحظياً.</p>
+            <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:right;font-size:0.86rem;line-height:2;margin-bottom:18px;">
+              <div><strong>المرجع البنكي (Transaction Ref):</strong> <code dir="ltr" style="font-weight:900;color:var(--cyan-600);">${ES.esc(completedTx.ref)}</code></div>
+              <div><strong>رقم الطلب:</strong> <strong dir="ltr">${ES.esc(completedTx.orderCode)}</strong></div>
+              <div><strong>بوابة الدفع:</strong> ${ES.esc(completedTx.method)}</div>
+              <div><strong>المبلغ المدفوع:</strong> <strong style="color:var(--green-ink);">${Number(completedTx.amount).toLocaleString('ar-EG')} ج.م</strong></div>
+              ${completedTx.verificationCode ? `<div><strong>كود التحقق التلقائي:</strong> <span class="badge badge-success" dir="ltr">${ES.esc(completedTx.verificationCode)}</span></div>` : ''}
+              ${completedTx.verifySource ? `<div><strong>جهة التحقق:</strong> ${ES.esc(completedTx.verifySource)}</div>` : ''}
+              <div><strong>التوقيت:</strong> <span dir="ltr">${ES.esc(completedTx.timestamp || new Date().toISOString().slice(0, 16).replace('T', ' '))}</span></div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              ${order ? `<button type="button" class="btn btn-primary" onclick="ES.openPrintableInvoice(ES.getState().orders.find(o=>o.id==='${order.id}'))">🖨️ طباعة الفاتورة المختومة</button>` : ''}
+              <a href="index.html" class="btn btn-outline">تتبع الطلب على الموقع ←</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (!order && !link) {
+        shell.innerHTML = `<div class="adm-card" style="grid-column:1/-1;text-align:center;padding:40px;"><h3>لا توجد فواتير مفتوحة للدفع حالياً</h3><a href="index.html" class="btn btn-primary" style="margin-top:14px;">العودة للموقع</a></div>`;
+        return;
+      }
+
+      const baseAmount = link && link.status === 'ACTIVE'
+        ? Number(link.amount)
+        : (order && Number(order.remainingAmount) > 0 ? Number(order.remainingAmount) : Number(order?.totalAmount || 0));
+      const isAlreadyPaid = (link && link.status === 'PAID') || (order && Number(order.remainingAmount) === 0);
+      const promoDiscount = appliedPromo ? appliedPromo.discount : 0;
+      const finalPayable = Math.max(0, baseAmount - promoDiscount);
+      const providers = cfg.providers;
+      const unpaidOrders = (st.orders || []).filter(o => Number(o.remainingAmount) > 0);
+
+      shell.innerHTML = `
+        <div class="adm-card" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <h2 style="font-size:1.12rem;font-weight:900;color:var(--navy-900);">1. اختر بوابة الدفع الإلكتروني</h2>
+            <span class="badge badge-info">PCI-DSS &amp; 3D Secure</span>
+          </div>
+
+          ${isAlreadyPaid ? `
+            <div style="background:var(--green-bg);color:var(--green-ink);padding:18px;border-radius:14px;text-align:center;font-weight:800;margin-bottom:14px;">
+              ✅ هذه الفاتورة مسددة بالكامل! يمكنك طباعة الإيصال المختوم أو اختيار فاتورة أخرى.
+              <div style="margin-top:10px;"><button type="button" class="btn btn-green btn-sm" onclick="ES.openPrintableInvoice(ES.getState().orders.find(o=>o.id==='${order.id}'))">🖨️ طباعة الإيصال</button></div>
+            </div>
+          ` : `
+            <div>
+              ${providers.paymob.enabled ? `
+                <div class="gw-option ${selectedProvider === 'paymob' ? 'selected' : ''}" onclick="selectedProvider='paymob';renderCheckout();">
+                  <div>
+                    <strong>💳 بطاقة بنكية / محفظة إلكترونية (Paymob)</strong>
+                    <div style="font-size:0.76rem;color:var(--muted);">Visa • Mastercard • Meeza • Vodafone / Orange / Etisalat Cash</div>
+                  </div>
+                  <span class="badge badge-info">فوري</span>
+                </div>` : ''}
+              ${providers.fawry.enabled ? `
+                <div class="gw-option ${selectedProvider === 'fawry' ? 'selected' : ''}" onclick="selectedProvider='fawry';renderCheckout();">
+                  <div>
+                    <strong>🟡 فوري باي (FawryPay Reference API)</strong>
+                    <div style="font-size:0.76rem;color:var(--muted);">إصدار رقم مرجعي فوري للسداد من أقرب ماكينة أو تطبيق myFawry</div>
+                  </div>
+                  <span class="badge badge-warn">كود فوري</span>
+                </div>` : ''}
+              ${providers.stripe.enabled ? `
+                <div class="gw-option ${selectedProvider === 'stripe' ? 'selected' : ''}" onclick="selectedProvider='stripe';renderCheckout();">
+                  <div>
+                    <strong>🌍 بطاقات دولية / Apple Pay (Stripe Global)</strong>
+                    <div style="font-size:0.76rem;color:var(--muted);">للدفع الدولي بالبطاقات الائتمانية بعملات USD / EUR / EGP</div>
+                  </div>
+                  <span class="badge badge-neutral">دولي</span>
+                </div>` : ''}
+              ${providers.tap.enabled ? `
+                <div class="gw-option ${selectedProvider === 'tap' ? 'selected' : ''}" onclick="selectedProvider='tap';renderCheckout();">
+                  <div>
+                    <strong>💠 تاب بايمنتس (Tap Payments — الخليج ومدى)</strong>
+                    <div style="font-size:0.76rem;color:var(--muted);">مدى • Apple Pay • بطاقات السعودية والإمارات والكويت</div>
+                  </div>
+                  <span class="badge badge-gold">الخليج</span>
+                </div>` : ''}
+              ${providers.instapay.enabled ? `
+                <div class="gw-option ${selectedProvider === 'instapay' ? 'selected' : ''}" onclick="selectedProvider='instapay';renderCheckout();">
+                  <div>
+                    <strong>⚡ إنستاباي / فودافون كاش (تحويل مباشر)</strong>
+                    <div style="font-size:0.76rem;color:var(--muted);">IPA: ${ES.esc(providers.instapay.ipaAddress)} • محفظة: ${ES.esc(providers.instapay.walletNumber)}</div>
+                  </div>
+                  <span class="badge badge-success">بدون رسوم</span>
+                </div>` : ''}
+            </div>
+
+            <form onsubmit="processGatewayCheckout(event)" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              ${['paymob', 'stripe', 'tap'].includes(selectedProvider) ? `
+                <div class="card-visual">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                    <span style="font-size:0.78rem;color:#e6c57a;font-weight:800;">EVEREST SECURE GATEWAY</span>
+                    <span style="font-weight:900;letter-spacing:1px;">${selectedProvider.toUpperCase()}</span>
+                  </div>
+                  <div id="liveCardNum" style="font-size:1.25rem;letter-spacing:2.5px;font-weight:800;margin-bottom:14px;" dir="ltr">4242 •••• •••• 4242</div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:#cbd9ea;">
+                    <span>${ES.esc(order ? order.clientName : link.clientName)}</span>
+                    <span dir="ltr">12 / 29 · 3DS</span>
+                  </div>
+                </div>
+                <label class="field-label">الاسم على البطاقة *</label>
+                <input class="field-input" id="gwHolder" required value="${ES.esc(order ? order.clientName : link.clientName)}" />
+                <label class="field-label">رقم البطاقة *</label>
+                <input class="field-input" id="gwCardNum" dir="ltr" required value="4242 4242 4242 4242" maxlength="19" oninput="document.getElementById('liveCardNum').textContent=this.value||'4242 •••• •••• 4242'" />
+                <div class="grid-2">
+                  <div><label class="field-label">تاريخ الانتهاء</label><input class="field-input" id="gwExp" dir="ltr" value="12/29" required /></div>
+                  <div><label class="field-label">رمز الأمان CVV</label><input class="field-input" id="gwCvv" dir="ltr" value="742" maxlength="4" required /></div>
+                </div>
+              ` : selectedProvider === 'fawry' ? `
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center;">
+                  <div style="font-size:0.82rem;color:#92400e;font-weight:800;">رقم كود فوري المرجعي الفوري (FawryPay)</div>
+                  <div style="font-size:1.7rem;font-weight:900;letter-spacing:2px;color:#081b33;margin:6px 0;" dir="ltr">984-210-657</div>
+                  <small style="color:#78350f;">رقم التاجر: ${ES.esc(providers.fawry.merchantCode)} • صالح لمدة 48 ساعة</small>
+                </div>
+                <label class="field-label">رقم الهاتف لاستلام رسالة كود فوري *</label>
+                <input class="field-input" id="gwPhone" required value="${ES.esc(order ? order.clientPhone : link.clientPhone)}" />
+              ` : `
+                <div style="background:var(--cyan-50);border:1px solid var(--cyan-100);border-radius:14px;padding:14px;margin-bottom:14px;font-size:0.84rem;">
+                  <div><strong>عنوان إنستاباي:</strong> <code dir="ltr">${ES.esc(providers.instapay.ipaAddress)}</code></div>
+                  <div style="margin-top:4px;"><strong>رقم فودافون كاش:</strong> <code dir="ltr">${ES.esc(providers.instapay.walletNumber)}</code></div>
+                </div>
+                <label class="field-label">رقم المحفظة / مرجع عملية إنستاباي *</label>
+                <input class="field-input" id="gwPhone" required value="${ES.esc(order ? order.clientPhone : link.clientPhone)}" placeholder="أدخل رقم الهاتف أو مرجع التحويل" />
+                <label class="field-label">📸 صورة إيصال التحويل (اختياري — يُحفظ تلقائياً في قاعدة البيانات و Google Drive)</label>
+                <input class="field-input" type="file" id="gwReceiptFile" accept="image/*,.pdf" style="padding:8px;" />
+              `}
+
+              <div id="autoVerifyBanner" style="display:none;background:var(--cyan-50);border:1px solid var(--cyan-100);color:var(--navy-900);border-radius:12px;padding:12px 14px;font-size:0.84rem;font-weight:800;margin-bottom:12px;text-align:center;"></div>
+
+              <button type="submit" id="paySubmitBtn" class="btn btn-primary" style="width:100%;padding:14px;font-size:0.98rem;">
+                ⚡ تأكيد وسداد ${finalPayable.toLocaleString('ar-EG')} ج.م (تحقق تلقائي فوري)
+              </button>
+            </form>
+          `}
+        </div>
+
+        <aside class="adm-card" style="margin:0;">
+          <h3 style="font-weight:900;color:var(--navy-900);margin-bottom:10px;">ملخص الفاتورة والخصم</h3>
+          ${unpaidOrders.length > 1 && !params.get('link') ? `
+            <label class="field-label">تبديل الفاتورة المطلوب سدادها</label>
+            <select class="field-input" onchange="activeOrderCode=this.value;activeLinkId='';appliedPromo=null;renderCheckout();">
+              ${unpaidOrders.map(o => `<option value="${ES.esc(o.trackingCode)}" ${order && o.id === order.id ? 'selected' : ''}>${ES.esc(o.trackingCode)} — ${ES.esc(o.title)} (${o.remainingAmount} ج.م)</option>`).join('')}
+            </select>
+          ` : ''}
+
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:0.84rem;line-height:1.9;margin-bottom:14px;">
+            <div><strong>رقم التتبع:</strong> <span class="badge badge-info" dir="ltr">${ES.esc(order ? order.trackingCode : link.orderCode)}</span></div>
+            ${link ? `<div><strong>معرف رابط الدفع:</strong> <small dir="ltr">${ES.esc(link.id)}</small></div>` : ''}
+            <div><strong>العميل:</strong> ${ES.esc(order ? order.clientName : link.clientName)}</div>
+            <div><strong>البيان:</strong> ${ES.esc(link ? link.title : order.title)}</div>
+            ${order ? `<div><strong>اللغات:</strong> ${ES.esc(order.sourceLang)} ← ${ES.esc(order.targetLang)} (${order.pageCount} ص)</div>` : ''}
+          </div>
+
+          ${!isAlreadyPaid ? `
+            <label class="field-label">كود خصم المحترفين (جرّب: EVEREST15 أو PRO150)</label>
+            <div class="promo-row">
+              <input class="field-input" id="payPromoInput" placeholder="EVEREST15" value="${appliedPromo ? ES.esc(appliedPromo.code) : ''}" />
+              <button type="button" class="btn btn-navy btn-sm" onclick="applyCheckoutPromo(${baseAmount})">تطبيق</button>
+            </div>
+            ${appliedPromo ? `
+              <div class="promo-applied-bar">
+                <span>✓ تم تفعيل ${ES.esc(appliedPromo.code)} (خصم ${appliedPromo.discount} ج.م)</span>
+                <button type="button" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:900;" onclick="appliedPromo=null;renderCheckout();">✕</button>
+              </div>
+            ` : ''}
+          ` : ''}
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:0.9rem;line-height:2;">
+            <div style="display:flex;justify-content:space-between;"><span>قيمة الفاتورة المستحقة</span><strong>${baseAmount.toLocaleString('ar-EG')} ج.م</strong></div>
+            ${promoDiscount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--green-ink);"><span>خصم الكوبون (${ES.esc(appliedPromo.code)})</span><strong>- ${promoDiscount.toLocaleString('ar-EG')} ج.م</strong></div>` : ''}
+            <div style="display:flex;justify-content:space-between;font-size:1.18rem;font-weight:900;color:var(--navy-900);border-top:2px solid var(--navy-900);margin-top:8px;padding-top:8px;">
+              <span>الإجمالي للسداد</span><span>${finalPayable.toLocaleString('ar-EG')} ج.م</span>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;padding:12px;border-radius:12px;background:var(--gold-50);border:1px solid var(--gold-100);font-size:0.76rem;color:var(--gold-600);font-weight:700;">
+            ⚡ تحقق تلقائي ذكي (Auto-Verify): بمجرد السداد يتحقق السيرفر أوتوماتيكياً من عدم تكرار المرجع، يعتمد الفاتورة في SQLite والخزينة، ويرسل تنبيهاً فورياً على Gmail!
+          </div>
+        </aside>
+      `;
+    }
+
+    function applyCheckoutPromo(baseAmount) {
+      const code = (document.getElementById('payPromoInput')?.value || '').trim().toUpperCase();
+      const res = ES.validatePromoCode(code, baseAmount);
+      if (!res.valid) return toast(res.reason);
+      appliedPromo = { code: res.promo.code, discount: res.discount, promo: res.promo };
+      toast(`تم تطبيق خصم ${res.discount} ج.م بنجاح ✓`);
+      renderCheckout();
+    }
+
+    async function processGatewayCheckout(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const { link, order } = resolveTarget(st);
+      const baseAmount = link && link.status === 'ACTIVE' ? Number(link.amount) : Number(order?.remainingAmount || order?.totalAmount || 0);
+      const discountAmount = appliedPromo ? appliedPromo.discount : 0;
+      const finalAmount = Math.max(0, baseAmount - discountAmount);
+      const orderCode = order ? order.trackingCode : (link ? link.orderCode : '');
+      const payerName = order ? order.clientName : (link ? link.clientName : 'عميل');
+      const payerPhone = document.getElementById('gwPhone')?.value?.trim() || (order ? order.clientPhone : '');
+      const banner = document.getElementById('autoVerifyBanner');
+      const btn = document.getElementById('paySubmitBtn');
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ التحقق التلقائي من البوابة...'; }
+      if (banner) {
+        banner.style.display = 'block';
+        banner.textContent = '⚡ الخطوة 1/2: جارٍ الاتصال ببوابة الدفع والتحقق التلقائي من صحة العملية...';
+      }
+
+      // Upload optional payment receipt photo (saved to SQLite uploads + Gmail/Google Drive)
+      let receiptMeta = { id: '', name: '' };
+      const recInput = document.getElementById('gwReceiptFile');
+      if (recInput?.files?.[0]) {
+        receiptMeta = await ES.saveVaultFile(recInput.files[0]);
+      }
+
+      // 1. Attempt Real Production Payment Gateway Session via Node.js server.js
+      let realRef = '';
+      if (['paymob', 'stripe', 'fawry'].includes(selectedProvider)) {
+        const srv = ES.getServerStatus();
+        const isLiveMode = st.paymentApiConfig?.mode === 'LIVE' ||
+          (selectedProvider === 'paymob' && srv.capabilities?.paymobLive) ||
+          (selectedProvider === 'stripe' && srv.capabilities?.stripeLive) ||
+          (selectedProvider === 'fawry' && srv.capabilities?.fawryLive);
+
+        if (isLiveMode) {
+          const realRes = await ES.initiateRealPaymentSession({
+            provider: selectedProvider,
+            amount: finalAmount,
+            currency: 'EGP',
+            orderCode,
+            linkId: link ? link.id : '',
+            payerName,
+            payerPhone,
+            payerEmail: order?.clientEmail || ''
+          });
+          if (realRes && realRes.live && realRes.checkoutUrl) {
+            window.location.href = realRes.checkoutUrl;
+            return;
+          }
+          if (realRes && realRes.live && realRes.referenceNumber) {
+            realRef = String(realRes.referenceNumber);
+            toast(`تم إصدار كود فوري الحقيقي: ${realRef}`);
+          } else if (realRes && realRes.needsConfig && st.paymentApiConfig?.mode === 'LIVE') {
+            if (btn) { btn.disabled = false; btn.textContent = `⚡ تأكيد وسداد ${finalAmount.toLocaleString('ar-EG')} ج.م`; }
+            if (banner) banner.textContent = realRes.message || 'يرجى إضافة مفاتيح الدفع الحقيقية في .env';
+            return toast(realRes.message);
+          }
+        }
+      }
+
+      if (banner) banner.textContent = '🛡️ الخطوة 2/2: التحقق التلقائي من المرجع واعتماد الفاتورة في الخزينة...';
+      const providerNames = { paymob: 'Paymob Egypt', fawry: 'FawryPay', stripe: 'Stripe Global', tap: 'Tap Payments', instapay: 'InstaPay Direct' };
+      const autoRef = realRef || (selectedProvider === 'instapay' ? payerPhone : `${selectedProvider.toUpperCase()}-${Date.now().toString().slice(-7)}`);
+
+      // 2. Run Server-Side Automatic Payment Verification & Settlement
+      const verRes = await ES.verifyPaymentAutomatically({
+        provider: selectedProvider,
+        providerLabel: providerNames[selectedProvider] || selectedProvider,
+        orderId: order ? order.id : '',
+        orderCode,
+        linkId: link ? link.id : '',
+        amount: finalAmount,
+        currency: 'EGP',
+        gatewayRef: autoRef,
+        promoCode: appliedPromo ? appliedPromo.code : '',
+        promoDiscount: discountAmount,
+        payerName,
+        payerPhone,
+        receiptFileId: receiptMeta.id,
+        receiptFileName: receiptMeta.name
+      });
+
+      if (!verRes || !verRes.verified) {
+        if (btn) { btn.disabled = false; btn.textContent = `⚡ تأكيد وسداد ${finalAmount.toLocaleString('ar-EG')} ج.م (تحقق تلقائي فوري)`; }
+        if (banner) {
+          banner.style.background = '#fee2e2';
+          banner.style.color = '#991b1b';
+          banner.textContent = '❌ ' + (verRes?.message || verRes?.error || 'تعذر التحقق التلقائي من الدفع');
+        }
+        return toast(verRes?.message || 'تعذر التحقق التلقائي من العملية');
+      }
+
+      ES.playTone('checkin');
+      completedTx = {
+        orderCode,
+        method: providerNames[selectedProvider] || selectedProvider,
+        gatewayRef: verRes.gatewayRef || autoRef,
+        verificationCode: verRes.verificationCode || '',
+        verifySource: verRes.verifySource || 'EVEREST Auto-Verify Engine',
+        providerName: providerNames[selectedProvider],
+        amount: finalAmount,
+        timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+      renderCheckout();
+      toast(`✅ تم التحقق التلقائي واعتماد السداد (${verRes.verificationCode}) ✓`);
+    }
+
+    // Auto-verify on return from live Stripe Checkout redirect (?paid=stripe&session_id=...)
+    (async function checkRedirectAutoVerify() {
+      const paidProv = params.get('paid');
+      const sessId = params.get('session_id');
+      if (paidProv === 'stripe' && sessId && activeOrderCode) {
+        toast('⏳ جارٍ التحقق التلقائي من سداد Stripe...');
+        const ver = await ES.verifyPaymentAutomatically({ provider: 'stripe', sessionId: sessId, orderCode: activeOrderCode });
+        if (ver?.verified) {
+          completedTx = {
+            orderCode: activeOrderCode,
+            method: 'Stripe Global',
+            gatewayRef: ver.gatewayRef,
+            verificationCode: ver.verificationCode,
+            verifySource: ver.verifySource,
+            providerName: 'Stripe Global',
+            amount: ver.order?.paidAmount || 0,
+            timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+          };
+          renderCheckout();
+          toast('✅ تم التحقق التلقائي من سداد Stripe بنجاح ✓');
+        }
+      }
+    })();
+
+    ES.onSync(() => { if (!completedTx) renderCheckout(); });
+    renderCheckout();
+  </script>
+</body>
+</html>
