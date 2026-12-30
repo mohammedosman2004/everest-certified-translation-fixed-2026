@@ -7,6 +7,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    base: '/everest-certified-translation-fixed-2026/',
     plugins: [
       react(),
       tailwindcss(),
