@@ -75,12 +75,650 @@
   }
 }
 
+@keyframes everestPatternDrift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 120px 120px;
+  }
+}
+
+@keyframes everestSectionReveal {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes everestOrbitSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes everestOrbitCounter {
+  to {
+    transform: rotate(-1turn);
+  }
+}
+
+@keyframes everestOrbitPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes everestOrbitGlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
 .animate-tab-enter {
   animation: everestTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-dropdown-pop {
   animation: everestDropdownPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.everest-crest-pattern {
+  animation: everestPatternDrift 36s linear infinite;
+}
+
+.everest-reveal.is-visible {
+  animation: everestSectionReveal 680ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-delay: var(--everest-reveal-delay, 0ms);
+}
+
+.everest-reveal-stagger > .everest-reveal:nth-child(2) { --everest-reveal-delay: 70ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(3) { --everest-reveal-delay: 140ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(4) { --everest-reveal-delay: 210ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(5) { --everest-reveal-delay: 280ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(6) { --everest-reveal-delay: 350ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(7) { --everest-reveal-delay: 420ms; }
+.everest-reveal-stagger > .everest-reveal:nth-child(n+8) { --everest-reveal-delay: 420ms; }
+
+.everest-page-enter {
+  animation: everestPageEnter 420ms ease-out both;
+}
+
+.everest-nav-enter {
+  animation: everestNavEnter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.everest-toast-enter {
+  animation: everestToastEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.everest-overlay-enter {
+  animation: everestOverlayEnter 220ms ease-out both;
+}
+
+div.fixed.inset-0[class*="z-"] {
+  animation: everestOverlayEnter 220ms ease-out both;
+}
+
+div.fixed.inset-0[class*="z-"] > * {
+  animation: everestDropdownPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.everest-faq-answer-enter {
+  animation: everestFaqAnswerEnter 260ms ease-out both;
+}
+
+@keyframes everestPageEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes everestNavEnter {
+  from { opacity: 0; translate: 0 -8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes everestToastEnter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes everestOverlayEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes everestFaqAnswerEnter {
+  from { opacity: 0; translate: 0 -5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.everest-motion-card {
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.everest-motion-card:hover {
+  transform: translateY(-5px);
+  border-color: rgb(182 138 53 / 45%);
+  box-shadow: 0 16px 36px rgb(7 30 53 / 10%);
+}
+
+.everest-motion-card img {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.everest-motion-card:hover img {
+  transform: scale(1.025);
+}
+
+.everest-attendance-pulse:not(:disabled) {
+  animation: everestAttendancePulse 2.8s ease-in-out infinite;
+}
+
+.everest-attendance-pulse:not(:disabled):hover {
+  animation-play-state: paused;
+}
+
+@keyframes everestAttendancePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgb(182 138 53 / 20%), 0 12px 30px rgb(7 30 53 / 18%);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgb(182 138 53 / 8%), 0 16px 38px rgb(7 30 53 / 24%);
+  }
+}
+
+button:not(:disabled) {
+  transition: translate 180ms ease, scale 180ms ease, filter 180ms ease;
+}
+
+button:not(:disabled):hover {
+  translate: 0 -2px;
+  filter: brightness(1.04);
+}
+
+button:not(:disabled):active {
+  translate: 0 0;
+  scale: 0.98;
+}
+
+input,
+select,
+textarea {
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgb(182 138 53 / 16%);
+}
+
+.everest-command-orbit {
+  --orbit-node-size: clamp(62px, 7vw, 86px);
+  --orbit-inner-radius: clamp(130px, 16vw, 155px);
+  --orbit-outer-radius: clamp(230px, 28vw, 270px);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid rgb(232 201 131 / 24%);
+  border-radius: 28px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgb(22 59 95 / 82%), transparent 53%),
+    linear-gradient(145deg, #071e35 0%, #06172a 58%, #0a2947 100%);
+  box-shadow: 0 24px 65px rgb(7 30 53 / 16%);
+}
+
+.everest-command-orbit::before,
+.everest-command-orbit::after {
+  position: absolute;
+  z-index: 0;
+  width: 360px;
+  height: 360px;
+  content: "";
+  pointer-events: none;
+  border: 1px solid rgb(232 201 131 / 7%);
+  border-radius: 50%;
+  animation: everestOrbitPulse 7s ease-in-out infinite;
+}
+
+.everest-command-orbit::before {
+  top: 26%;
+  left: -215px;
+}
+
+.everest-command-orbit::after {
+  right: -215px;
+  bottom: 8%;
+  animation-delay: -3.5s;
+}
+
+.everest-command-orbit-header,
+.everest-orbit-filters,
+.everest-orbit-controls {
+  position: relative;
+  z-index: 2;
+}
+
+.everest-command-orbit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.everest-orbit-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.everest-orbit-dialog-shell {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border-radius: 28px;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(232 201 131 / 50%) transparent;
+}
+
+.everest-orbit-core-halo {
+  position: absolute;
+  inset: -12px;
+  border: 1px solid rgb(232 201 131 / 35%);
+  border-radius: 50%;
+  animation: everestOrbitPulse 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.everest-orbit-close {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.everest-orbit-close:hover,
+.everest-orbit-close:focus-visible {
+  border-color: #e8c983;
+  background: rgb(255 255 255 / 15%);
+  outline: 2px solid rgb(232 201 131 / 70%);
+  outline-offset: 2px;
+}
+
+.everest-command-orbit-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e8c983;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.everest-command-orbit h2 {
+  margin-top: 7px;
+  color: #fff;
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.everest-command-orbit-header p {
+  margin-top: 5px;
+  color: rgb(226 232 240 / 76%);
+  font-size: 12px;
+}
+
+.everest-orbit-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid rgb(232 201 131 / 27%);
+  border-radius: 999px;
+  background: rgb(7 30 53 / 72%);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.everest-orbit-counter > span:nth-child(2) {
+  color: #e8c983;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.everest-orbit-counter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #55d6a1;
+  box-shadow: 0 0 12px rgb(85 214 161 / 76%);
+}
+
+.everest-orbit-filters {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 2px 1px 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(232 201 131 / 55%) transparent;
+}
+
+.everest-orbit-filters button,
+.everest-orbit-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid rgb(232 201 131 / 27%);
+  border-radius: 999px;
+  background: rgb(12 43 71 / 80%);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.everest-orbit-filters button:hover,
+.everest-orbit-controls button:hover {
+  transform: translateY(-2px);
+  border-color: #e8c983;
+  color: #fff;
+}
+
+.everest-orbit-filters button.is-active {
+  border-color: #f0d28b;
+  background: linear-gradient(135deg, #f1d58e, #c89b3c);
+  color: #071e35;
+  box-shadow: 0 5px 20px rgb(200 155 60 / 22%);
+}
+
+.everest-orbit-filters button span {
+  color: inherit;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.everest-orbit-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 760px);
+  height: clamp(650px, 63vw, 760px);
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+.everest-orbit-ambient {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(72%, 470px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(232 201 131 / 14%), rgb(30 78 121 / 8%) 45%, transparent 72%);
+  transform: translate(-50%, -50%);
+  animation: everestOrbitGlow 8s ease-in-out infinite;
+}
+
+.everest-orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px dashed rgb(232 201 131 / 34%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.everest-orbit-ring-outer {
+  width: calc(var(--orbit-outer-radius) * 2);
+  height: calc(var(--orbit-outer-radius) * 2);
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.everest-orbit-ring-inner {
+  width: calc(var(--orbit-inner-radius) * 2);
+  height: calc(var(--orbit-inner-radius) * 2);
+  border-color: rgb(232 201 131 / 42%);
+  opacity: 0.58;
+}
+
+.everest-orbit-ring-core {
+  width: 166px;
+  height: 166px;
+  border-style: solid;
+  border-color: rgb(232 201 131 / 13%);
+  box-shadow: 0 0 45px rgb(232 201 131 / 8%);
+}
+
+.everest-orbit-track {
+  --orbit-duration: 42s;
+  position: absolute;
+  inset: 0;
+  animation: everestOrbitSpin var(--orbit-duration) linear infinite;
+  pointer-events: none;
+}
+
+.everest-orbit-track-inner {
+  --orbit-duration: 33s;
+}
+
+.everest-orbit-track-outer {
+  --orbit-duration: 46s;
+}
+
+.everest-command-orbit.is-reverse .everest-orbit-track {
+  animation-direction: reverse;
+}
+
+.everest-orbit-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--orbit-node-size);
+  height: var(--orbit-node-size);
+  transform: rotate(var(--orbit-angle)) translateY(calc(-1 * var(--orbit-radius)));
+  pointer-events: auto;
+}
+
+.everest-orbit-track-inner .everest-orbit-node {
+  --orbit-radius: var(--orbit-inner-radius);
+}
+
+.everest-orbit-track-outer .everest-orbit-node {
+  --orbit-radius: var(--orbit-outer-radius);
+}
+
+.everest-orbit-node-button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 1px solid rgb(232 201 131 / 52%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #12395e, #071e35 76%);
+  color: #fff;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 22%), inset 0 0 15px rgb(232 201 131 / 5%);
+  text-align: center;
+  transform: rotate(var(--orbit-counter-angle));
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.everest-orbit-node-button:hover,
+.everest-orbit-node-button:focus-visible {
+  border-color: #ffe1a1;
+  background: radial-gradient(circle at 35% 25%, #214f78, #0b2d4d 76%);
+  box-shadow: 0 0 0 4px rgb(232 201 131 / 15%), 0 10px 30px rgb(0 0 0 / 35%);
+  outline: none;
+  scale: 1.08;
+}
+
+.everest-orbit-node-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  animation: everestOrbitCounter var(--orbit-duration) linear infinite;
+}
+
+.everest-command-orbit.is-reverse .everest-orbit-node-content {
+  animation-name: everestOrbitSpin;
+}
+
+.everest-orbit-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8c983;
+}
+
+.everest-orbit-node-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.everest-orbit-node-label {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f8fafc;
+  font-size: clamp(8px, 0.85vw, 10px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.everest-orbit-node-badge {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -10px;
+  min-width: 18px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #c89b3c;
+  color: #071e35;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.everest-orbit-core {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: clamp(116px, 16vw, 148px);
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: visible;
+  border: 2px solid #e8c983;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #12395e, #06172a 75%);
+  color: white;
+  box-shadow: 0 0 28px rgb(232 201 131 / 28%), inset 0 0 28px rgb(232 201 131 / 10%);
+  transform: translate(-50%, -50%);
+  transition: scale 200ms ease, box-shadow 200ms ease;
+}
+
+.everest-orbit-core:hover,
+.everest-orbit-core:focus-visible {
+  scale: 1.06;
+  box-shadow: 0 0 0 6px rgb(232 201 131 / 13%), 0 0 38px rgb(232 201 131 / 38%);
+  outline: none;
+}
+
+.everest-orbit-core-mark {
+  color: #f3d990;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 20px rgb(232 201 131 / 30%);
+}
+
+.everest-orbit-core-title {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.everest-orbit-core-caption {
+  color: #e8c983;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.everest-orbit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.everest-orbit-controls .everest-orbit-play {
+  border-color: rgb(85 214 161 / 48%);
+  background: rgb(17 91 74 / 68%);
+  color: #c4f1df;
+}
+
+.everest-orbit-hint {
+  width: 100%;
+  color: rgb(226 232 240 / 62%);
+  font-size: 10px;
+  text-align: center;
+}
+
+.everest-command-orbit[data-playing="false"] .everest-orbit-track,
+.everest-command-orbit[data-playing="false"] .everest-orbit-node-content,
+.everest-orbit-stage:hover .everest-orbit-track,
+.everest-orbit-stage:hover .everest-orbit-node-content,
+.everest-orbit-stage:focus-within .everest-orbit-track,
+.everest-orbit-stage:focus-within .everest-orbit-node-content {
+  animation-play-state: paused;
 }
 
 .scrollbar-none {
@@ -97,6 +735,52 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .everest-reveal.is-visible {
+    animation-delay: 0ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .everest-command-orbit {
+    --orbit-node-size: clamp(42px, 13vw, 48px);
+    --orbit-inner-radius: clamp(76px, 22vw, 83px);
+    --orbit-outer-radius: clamp(123px, 38vw, 143px);
+    padding: 16px 10px;
+    border-radius: 20px;
+  }
+
+  .everest-command-orbit-header {
+    flex-direction: column;
+  }
+
+  .everest-orbit-stage {
+    width: 100%;
+    min-width: 0;
+    height: 370px;
+  }
+
+  .everest-orbit-core {
+    width: 110px;
+  }
+
+  .everest-orbit-ring-core {
+    width: 132px;
+    height: 132px;
+  }
+
+  .everest-orbit-node-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .everest-orbit-node-label {
+    font-size: 8px;
+  }
+
+  .everest-orbit-hint {
+    line-height: 1.5;
   }
 }
 

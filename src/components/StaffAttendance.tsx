@@ -212,7 +212,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
   if (!isAuthorized) {
     return (
       <section className="max-w-xl mx-auto px-4 py-20">
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-5 shadow-sm">
+        <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-5 shadow-sm">
           <ShieldCheck className="w-10 h-10 text-[#0B2D4D] mx-auto" />
           <h1 className="text-xl font-extrabold text-[#0B2D4D]">
             {isAr ? 'بوابة بصمة الحضور باللوكيشن (GPS) — إيفرست' : 'EVEREST Mandatory GPS Attendance Desk'}
@@ -239,7 +239,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
 
   return (
     <section className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs">
+      <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs">
         <div className="space-y-3 flex-1 w-full">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0B2D4D] text-[#E8C983] text-xs font-extrabold">
@@ -289,7 +289,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
 
           {myTodayRecord && (
             <div
-              className={`rounded-xl p-3 border text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${
+              className={`everest-reveal rounded-xl p-3 border text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${
                 myTodayRecord.offSiteAlert
                   ? 'bg-red-50 border-red-200 text-red-800'
                   : 'bg-emerald-50 border-emerald-200 text-emerald-800'
@@ -324,7 +324,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
           )}
 
           {gpsError && (
-            <div className="rounded-xl p-3 bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
+            <div className="everest-reveal rounded-xl p-3 bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{gpsError}</span>
             </div>
@@ -337,7 +337,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
               type="button"
               disabled={busy}
               onClick={handleCheckIn}
-              className="w-44 h-44 rounded-full bg-[#0B2D4D] hover:bg-[#071E35] text-white flex flex-col items-center justify-center gap-2 shadow-xl ring-4 ring-[#B68A35]/30 transition disabled:opacity-60"
+              className="everest-attendance-pulse w-44 h-44 rounded-full bg-[#0B2D4D] hover:bg-[#071E35] text-white flex flex-col items-center justify-center gap-2 shadow-xl ring-4 ring-[#B68A35]/30 transition disabled:opacity-60"
             >
               <LocateFixed className={`w-9 h-9 text-[#E8C983] ${busy ? 'animate-spin' : ''}`} />
               <span className="text-sm font-extrabold">
@@ -350,7 +350,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
               type="button"
               disabled={busy}
               onClick={handleCheckOut}
-              className="w-44 h-44 rounded-full bg-[#B68A35] hover:bg-[#9C7429] text-white flex flex-col items-center justify-center gap-2 shadow-xl transition disabled:opacity-60"
+              className="everest-attendance-pulse w-44 h-44 rounded-full bg-[#B68A35] hover:bg-[#9C7429] text-white flex flex-col items-center justify-center gap-2 shadow-xl transition disabled:opacity-60"
             >
               <CheckoutIcon className="w-9 h-9" />
               <span className="text-sm font-extrabold">
@@ -359,7 +359,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
               <span className="text-xs font-mono-num opacity-90">{myTodayRecord.checkIn}</span>
             </button>
           ) : (
-            <div className="w-44 h-44 rounded-full bg-emerald-50 border-2 border-emerald-200 text-emerald-800 flex flex-col items-center justify-center gap-1 text-center p-4">
+            <div className="everest-reveal w-44 h-44 rounded-full bg-emerald-50 border-2 border-emerald-200 text-emerald-800 flex flex-col items-center justify-center gap-1 text-center p-4">
               <CheckCircle2 className="w-7 h-7 text-emerald-600" />
               <span className="text-xs font-bold">{isAr ? 'اكتملت الوردية' : 'Shift Complete'}</span>
               <span className="text-xs font-mono-num">
@@ -370,7 +370,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+      <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
         <div className="px-6 py-4 border-b border-slate-200 font-bold text-sm text-[#0B2D4D]">
           {isAr ? 'سجل بصمة الحضور والتحقق الجغرافي' : 'Recent GPS Attendance Logs'}
         </div>
@@ -387,11 +387,11 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
                 <th className="py-3 px-4 text-start">{isAr ? 'الخريطة' : 'Map'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="everest-reveal-stagger divide-y divide-slate-100">
               {records.slice(0, 20).map((r) => {
                 const isOffSite = Boolean(r.offSiteAlert || r.status === 'off_site');
                 return (
-                  <tr key={r.id} className={isOffSite ? 'bg-red-50/60' : ''}>
+                  <tr key={r.id} className={`everest-reveal ${isOffSite ? 'bg-red-50/60' : ''}`}>
                     <td className="py-3 px-4 font-semibold text-slate-900">{r.staffName}</td>
                     <td className="py-3 px-4 text-slate-600 text-xs">{r.branchName}</td>
                     <td className="py-3 px-4 font-mono-num text-xs text-slate-600">{r.date}</td>
@@ -429,7 +429,7 @@ export const StaffAttendance: React.FC<StaffAttendanceProps> = ({
                 );
               })}
               {records.length === 0 && (
-                <tr>
+                <tr className="everest-reveal">
                   <td colSpan={7} className="py-8 text-center text-xs text-slate-400">
                     {isAr ? 'لا توجد سجلات حضور بعد' : 'No attendance records yet'}
                   </td>

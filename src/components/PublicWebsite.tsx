@@ -40,6 +40,7 @@ import type {
   TranslatorItem,
 } from '../types';
 import { ASSETS } from '../data/seedData';
+import { generateSecureTrackingCode } from '../utils/codes';
 import {
   calculateQuote,
   formatMoney,
@@ -256,7 +257,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         });
         const upRes = await fetch('/api/files/upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${await user.getIdToken()}`,
+          },
           body: JSON.stringify({ fileName: selectedFile.name, dataBase64 }),
         });
         const upJson = await upRes.json();
@@ -269,8 +273,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       const due = new Date(now.getTime() + quote.estimatedHours * 3600 * 1000).toISOString().slice(0, 10);
 
       if (submitModal === 'order') {
-        const randNum = Math.floor(1100 + Math.random() * 8800);
-        const trackingCode = `EV-${now.getFullYear()}-${randNum}`;
+        const trackingCode = generateSecureTrackingCode(now);
         const newOrder: OrderItem = {
           id: `ord-${Date.now()}`,
           trackingCode,
@@ -403,7 +406,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           HERO SECTION — Cinematic 3D Corporate Stage + Live Tracker
       ============================================================ */}
-      <section className="relative bg-[#051426] text-white border-b border-[#C89B3C]/25 overflow-hidden">
+      <section className="everest-reveal relative bg-[#051426] text-white border-b border-[#C89B3C]/25 overflow-hidden">
         {/* Live 3D Three.js Cinematic Everest Sculpture & Orbital Rings */}
         <EverestCinematic3D className="absolute inset-0 w-full h-full z-0" />
 
@@ -416,7 +419,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         <div className="relative z-10 w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-              <div className="flex items-center gap-3 text-xs font-bold tracking-wide text-[#E8C983]">
+              <div className="everest-reveal flex items-center gap-3 text-xs font-bold tracking-wide text-[#E8C983]">
                 <span>{company.isoCert}</span>
                 <span aria-hidden="true">·</span>
                 <span>{isAr ? 'القاهرة · الجيزة · الإسكندرية' : 'Cairo · Giza · Alexandria'}</span>
@@ -424,19 +427,19 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 <span>{isAr ? 'معتمد لدى 42 سفارة دولية' : '42 Accredited Embassies'}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-white leading-[1.16] tracking-tight text-balance">
+              <h1 className="everest-reveal text-3xl sm:text-5xl font-black text-white leading-[1.16] tracking-tight text-balance">
                 {isAr
                   ? 'ترجمة معتمدة للسفارات والعقود الدولية بمعايير عالمية'
                   : 'Embassy-Accredited & Legal Translation Built for Global Precision'}
               </h1>
 
-              <p className="text-base text-slate-200 leading-relaxed max-w-xl">
+              <p className="everest-reveal text-base text-slate-200 leading-relaxed max-w-xl">
                 {isAr
                   ? 'نجمع بين نخبة المترجمين المحلفين ومنظومة تتبع وتسعير وأرشفة رقمية فورية لتسليم وثائقك الرسمية، العقود القانونية، والتقارير الطبية بختم إيفرست المعتمد دولياً.'
                   : 'Combining sworn specialist linguists with real-time quoting, dual-stage QA, and official brass-sealed certification accepted across global embassies and courts.'}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="everest-reveal flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => onNavigate('home', 'calculator-section')}
@@ -455,7 +458,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
               </div>
 
               {/* Live Order Tracker Box (Solid/RGBA Surface — No backdrop-blur over WebGL) */}
-              <div className="pt-5 border-t border-white/15 space-y-2.5">
+              <div className="everest-reveal pt-5 border-t border-white/15 space-y-2.5">
                 <label htmlFor="everest-track-input" className="block text-xs font-bold text-[#E8C983]">
                   {isAr ? 'تتبع حالة طلبك لحظياً برقم التتبع' : 'Track Your Order Live by Code'}
                 </label>
@@ -503,7 +506,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
 
             {/* Hero Executive Brand & Embassy Showcase Card */}
             <div className="lg:col-span-5 flex flex-col justify-center">
-              <div className="relative rounded-2xl overflow-hidden border border-[#C89B3C]/35 bg-[#071D36] shadow-2xl h-full min-h-[340px] flex flex-col">
+              <div className="everest-reveal everest-motion-card relative rounded-2xl overflow-hidden border border-[#C89B3C]/35 bg-[#071D36] shadow-2xl h-full min-h-[340px] flex flex-col">
                 <div className="relative flex-1 min-h-[220px] overflow-hidden">
                   <img
                     src={ASSETS.hero}
@@ -540,7 +543,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
 
           {/* Live Tracking Result Panel */}
           {(trackedOrder || trackNotFound) && (
-            <div className="mt-10 bg-white text-slate-900 border border-slate-200 rounded-2xl p-6 shadow-xl">
+            <div className="everest-reveal everest-motion-card mt-10 bg-white text-slate-900 border border-slate-200 rounded-2xl p-6 shadow-xl">
               {trackNotFound ? (
                 <div className="flex items-center justify-between gap-4">
                   <p className="text-sm font-semibold text-slate-700">
@@ -619,11 +622,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           STATS STRIP — Quiet Institutional Figures
       ============================================================ */}
-      <section className="bg-[#0B2D4D] text-white">
+      <section className="everest-reveal bg-[#0B2D4D] text-white">
         <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-10">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-white/15">
+          <div className="everest-reveal-stagger grid grid-cols-2 lg:grid-cols-4 gap-8 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-white/15">
             {stats.map((st, idx) => (
-              <div key={idx} className="pt-4 sm:pt-0 sm:px-6 first:pt-0 first:px-0">
+              <div key={idx} className="everest-reveal pt-4 sm:pt-0 sm:px-6 first:pt-0 first:px-0">
                 <div className="text-3xl sm:text-4xl font-black font-mono-num text-[#E8C983]">{st.value}</div>
                 <div className="text-sm text-slate-200 mt-1.5 font-medium">
                   {isAr ? st.labelAr : st.labelEn}
@@ -637,8 +640,8 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           4-STEP WORKFLOW
       ============================================================ */}
-      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16">
-        <div className="max-w-2xl mb-10">
+      <section className="everest-reveal w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16">
+        <div className="everest-reveal max-w-2xl mb-10">
           <div className="text-xs font-bold text-[#B68A35]">
             {isAr ? 'منهجية الاعتماد المؤسسي' : 'ISO 17100 Workflow'}
           </div>
@@ -647,7 +650,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="everest-reveal-stagger grid grid-cols-1 md:grid-cols-4 gap-6">
           {[
             {
               num: '01',
@@ -678,7 +681,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
               descEn: 'Stamped with the EVEREST brass seal and delivered digitally and in hard copy.',
             },
           ].map((step) => (
-            <div key={step.num} className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <div key={step.num} className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
               <div className="text-2xl font-black font-mono-num text-[#B68A35]">{step.num}</div>
               <h3 className="text-base font-bold text-[#0B2D4D]">
                 {isAr ? step.titleAr : step.titleEn}
@@ -694,9 +697,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           SMART LIVE QUOTE CALCULATOR
       ============================================================ */}
-      <section id="calculator-section" className="bg-white border-y border-slate-200 py-16">
+      <section id="calculator-section" className="everest-reveal bg-white border-y border-slate-200 py-16">
         <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="everest-reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
               <div className="text-xs font-bold text-[#B68A35]">
                 {isAr ? 'تسعير شفاف وخصومات كمية تلقائية' : 'Transparent Pricing & Automatic Volume Tiers'}
@@ -723,7 +726,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Controls */}
-            <div className="lg:col-span-7 bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="everest-reveal everest-motion-card lg:col-span-7 bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -922,7 +925,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             </div>
 
             {/* Right Executive Price Summary */}
-            <div className="lg:col-span-5 bg-[#0B2D4D] text-white rounded-2xl p-7 sm:p-8 space-y-6">
+            <div className="everest-reveal everest-motion-card lg:col-span-5 bg-[#0B2D4D] text-white rounded-2xl p-7 sm:p-8 space-y-6">
               <div className="flex items-center justify-between border-b border-white/15 pb-5">
                 <div>
                   <div className="text-xs text-[#E8C983] font-semibold">
@@ -1006,8 +1009,8 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           SERVICES CATALOG
       ============================================================ */}
-      <section id="services-section" className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section id="services-section" className="everest-reveal w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16 space-y-8">
+        <div className="everest-reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-bold text-[#B68A35]">
               {isAr ? 'خدمات معتمدة دولياً' : 'Accredited Practice Areas'}
@@ -1029,7 +1032,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         </div>
 
         {/* Segmented Category Filter */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="everest-reveal flex items-center gap-2 overflow-x-auto pb-1">
           {categoryTabs.map((tab) => (
             <button
               key={tab.key}
@@ -1046,11 +1049,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="everest-reveal-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredServices.map((srv) => (
             <article
               key={srv.id}
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col hover:border-[#0B2D4D]/40 transition"
+              className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col hover:border-[#0B2D4D]/40 transition"
             >
               {srv.image ? (
                 <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
@@ -1119,11 +1122,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           CERTIFIED LINGUISTS & CASE STUDIES
       ============================================================ */}
       {(translators.length > 0 || projects.length > 0) && (
-        <section id="team-section" className="bg-white border-y border-slate-200 py-16">
+        <section id="team-section" className="everest-reveal bg-white border-y border-slate-200 py-16">
           <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 space-y-14">
             {translators.length > 0 && (
               <div className="space-y-8">
-                <div>
+                <div className="everest-reveal">
                   <div className="text-xs font-bold text-[#B68A35]">
                     {isAr ? 'فريق الاعتماد اللغوي' : 'Sworn & Specialist Linguists'}
                   </div>
@@ -1132,9 +1135,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="everest-reveal-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                   {translators.map((tr) => (
-                    <div key={tr.id} className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div key={tr.id} className="everest-reveal everest-motion-card bg-[#F8FAFC] border border-slate-200 rounded-2xl p-5 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="w-11 h-11 rounded-xl bg-[#0B2D4D] text-[#E8C983] flex items-center justify-center font-black text-base">
                           {(isAr ? tr.nameAr : tr.nameEn).slice(0, 2)}
@@ -1161,7 +1164,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
             {/* Case Studies */}
             {projects.length > 0 && (
               <div className="space-y-6">
-                <div>
+                <div className="everest-reveal">
                   <div className="text-xs font-bold text-[#B68A35]">
                     {isAr ? 'سابقة الأعمال المؤسسية' : 'Enterprise Case Studies'}
                   </div>
@@ -1170,9 +1173,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="everest-reveal-stagger grid grid-cols-1 md:grid-cols-3 gap-6">
                   {projects.map((prj) => (
-                    <article key={prj.id} className="border border-slate-200 rounded-2xl p-6 space-y-3 bg-white">
+                    <article key={prj.id} className="everest-reveal everest-motion-card border border-slate-200 rounded-2xl p-6 space-y-3 bg-white">
                       <div className="text-xs text-slate-500 font-mono-num">
                         {prj.year} · {isAr ? prj.volumeAr : prj.volumeEn}
                       </div>
@@ -1197,8 +1200,8 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           CLIENT TESTIMONIALS
       ============================================================ */}
-      <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section className="everest-reveal w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-16 space-y-8">
+        <div className="everest-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-bold text-[#B68A35]">
               {isAr ? 'تقييمات موثقة' : 'Verified Feedback'}
@@ -1220,15 +1223,15 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
         </div>
 
         {testimonials.length === 0 ? (
-          <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+          <div className="everest-reveal bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
             {isAr
               ? 'لا توجد تقييمات مسجلة بعد — كن أول من يشارك تقييمه بعد تجربة خدمات إيفرست.'
               : 'No client reviews published yet — be the first to share your experience with EVEREST.'}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="everest-reveal-stagger grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.slice(0, 6).map((rev) => (
-              <blockquote key={rev.id} className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <blockquote key={rev.id} className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center gap-0.5 text-[#B68A35]">
                     {Array.from({ length: Math.min(5, Math.max(1, Math.round(rev.rating))) }).map((_, i) => (
@@ -1250,10 +1253,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       {/* ============================================================
           BRANCHES & FAQ
       ============================================================ */}
-      <section id="branches-section" className="bg-white border-t border-slate-200 py-16">
+      <section id="branches-section" className="everest-reveal bg-white border-t border-slate-200 py-16">
         <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-6 space-y-6">
-            <div>
+            <div className="everest-reveal">
               <div className="text-xs font-bold text-[#B68A35]">
                 {isAr ? 'شبكة فروعنا' : 'Our Offices'}
               </div>
@@ -1261,9 +1264,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 {isAr ? 'فروع إيفرست المعتمدة' : 'EVEREST Branch Locations'}
               </h2>
             </div>
-            <div className="space-y-4">
+            <div className="everest-reveal-stagger space-y-4">
               {branches.map((br) => (
-                <div key={br.id} className="border border-slate-200 rounded-2xl p-5 space-y-2 bg-[#F8FAFC]">
+                <div key={br.id} className="everest-reveal everest-motion-card border border-slate-200 rounded-2xl p-5 space-y-2 bg-[#F8FAFC]">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-[#0B2D4D] flex items-center gap-2">
                       <Building2 className="w-4 h-4 text-[#B68A35]" />
@@ -1290,7 +1293,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <div>
+            <div className="everest-reveal">
               <div className="text-xs font-bold text-[#B68A35]">
                 {isAr ? 'الأسئلة المتكررة' : 'Frequently Asked Questions'}
               </div>
@@ -1298,11 +1301,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 {isAr ? 'إجابات سريعة حول الاعتماد والتسليم' : 'Accreditation, Pricing & Confidentiality'}
               </h2>
             </div>
-            <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
+            <div className="everest-reveal everest-motion-card divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-white">
               {faqs.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div key={idx}>
+                  <div key={idx} className="everest-reveal">
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
@@ -1318,7 +1321,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                      <div className="everest-faq-answer-enter px-5 pb-4 text-sm text-slate-600 leading-relaxed">
                         {isAr ? faq.aAr : faq.aEn}
                       </div>
                     )}
@@ -1334,8 +1337,8 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           SERVICE DETAIL MODAL
       ============================================================ */}
       {detailService && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl">
+        <div className="everest-overlay-enter fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="animate-dropdown-pop bg-white rounded-2xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
               <h3 className="font-bold text-[#0B2D4D]">
                 {isAr ? detailService.titleAr : detailService.titleEn}
@@ -1387,10 +1390,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           ORDER / QUOTE SUBMISSION MODAL
       ============================================================ */}
       {submitModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div className="everest-overlay-enter fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleConfirmSubmission}
-            className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl my-6"
+            className="animate-dropdown-pop bg-white rounded-2xl border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl my-6"
           >
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <h3 className="font-bold text-[#0B2D4D]">
@@ -1520,10 +1523,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
           ADD REVIEW MODAL
       ============================================================ */}
       {reviewOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="everest-overlay-enter fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleReviewSubmit}
-            className="bg-white rounded-2xl border border-slate-200 max-w-md w-full overflow-hidden shadow-2xl"
+            className="animate-dropdown-pop bg-white rounded-2xl border border-slate-200 max-w-md w-full overflow-hidden shadow-2xl"
           >
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <h3 className="font-bold text-[#0B2D4D]">

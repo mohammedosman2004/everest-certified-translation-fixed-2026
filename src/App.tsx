@@ -35,10 +35,14 @@ export default function App() {
   const [lang, setLang] = useState<Lang>('ar');
   const [view, setView] = useState<AppView>(() => {
     const params = new URLSearchParams(window.location.search);
+    const path = window.location.pathname.toLowerCase();
     if (params.get('pay')) return 'pay';
+    if (path.includes('/attendance')) return 'attendance';
+    if (path.includes('/portal') || path.includes('/client')) return 'portal';
+    if (path.includes('/payment') || path.includes('/pay')) return 'pay';
     if (
       params.get('view') === 'admin' ||
-      window.location.pathname.toLowerCase().includes('/admin') ||
+      path.includes('/admin') ||
       window.location.hash.toLowerCase() === '#admin'
     ) {
       return 'admin';
@@ -105,6 +109,50 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll<HTMLElement>('.everest-reveal').forEach((target) => target.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' },
+    );
+    const observedTargets = new WeakSet<HTMLElement>();
+    const observeTargets = (root: HTMLElement) => {
+      if (root.matches('.everest-reveal') && !observedTargets.has(root)) {
+        observedTargets.add(root);
+        observer.observe(root);
+      }
+      root.querySelectorAll<HTMLElement>('.everest-reveal').forEach((target) => {
+        if (observedTargets.has(target)) return;
+        observedTargets.add(target);
+        observer.observe(target);
+      });
+    };
+    observeTargets(document.body);
+
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node instanceof HTMLElement) observeTargets(node);
+      }));
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, []);
 
   const exchangeFirebaseAdminSession = useCallback(async (fbUser: User) => {
     try {
@@ -191,6 +239,21 @@ export default function App() {
 
   const handleNavigate = useCallback((target: AppView, sectionId?: string) => {
     setView(target);
+    const pathByView: Record<AppView, string> = {
+      home: '/',
+      services: '/',
+      portal: '/portal',
+      team: '/',
+      projects: '/',
+      about: '/',
+      attendance: '/attendance',
+      pay: '/pay',
+      admin: '/admin',
+    };
+    const nextUrl = new URL(pathByView[target], window.location.origin);
+    if (target === 'pay' && checkoutLinkId) nextUrl.searchParams.set('pay', checkoutLinkId);
+    if (sectionId) nextUrl.hash = sectionId;
+    window.history.pushState({ view: target, sectionId }, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
     if (sectionId) {
       setTimeout(() => {
         const el = document.getElementById(sectionId);
@@ -199,11 +262,29 @@ export default function App() {
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }, [checkoutLinkId]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const path = window.location.pathname.toLowerCase();
+      let nextView: AppView = 'home';
+      if (params.get('pay') || path.includes('/pay') || path.includes('/payment')) nextView = 'pay';
+      else if (path.includes('/attendance')) nextView = 'attendance';
+      else if (path.includes('/portal') || path.includes('/client')) nextView = 'portal';
+      else if (path.includes('/admin')) nextView = 'admin';
+      setView(nextView);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const handleOpenCheckout = useCallback((linkId: string) => {
     setCheckoutLinkId(linkId);
     setView('pay');
+    const url = new URL('/pay', window.location.origin);
+    url.searchParams.set('pay', linkId);
+    window.history.pushState({ view: 'pay', checkoutLinkId: linkId }, '', `${url.pathname}${url.search}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -224,7 +305,6 @@ export default function App() {
     <ErrorBoundary>
       <div className="min-h-[100dvh] w-full flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip pb-16 lg:pb-0">
         <Navbar
-          view={view}
           lang={lang}
           role={effectiveRole}
           company={catalog.company}
@@ -232,7 +312,7 @@ export default function App() {
           onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
         />
 
-        <div className="flex-1 w-full flex flex-col">
+        <div key={view} className="flex-1 w-full flex flex-col everest-page-enter">
           {view === 'home' && (
             <PublicWebsite
               lang={lang}

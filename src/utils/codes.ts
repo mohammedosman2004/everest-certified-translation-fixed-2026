@@ -15,9 +15,18 @@ export function generateNextCode(
       const n = Number(match[1]);
       if (Number.isFinite(n) && n > maxNum) maxNum = n;
     }
+
   }
 
   return `${basePrefix}${String(maxNum + 1).padStart(padLength, '0')}`;
+}
+
+export function generateSecureTrackingCode(date = new Date()): string {
+  const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(8)))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+  return `EV-${date.getFullYear()}-${randomPart}`;
 }
 
 export function ensureClientCode(code: string | undefined, indexFallback: number): string {

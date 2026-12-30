@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ company, lang, onNavigate }) => 
   const isAr = lang === 'ar';
 
   return (
-    <footer className="no-print bg-[#071E35] text-slate-300 border-t border-slate-800">
+    <footer className="no-print everest-reveal bg-[#071E35] text-slate-300 border-t border-slate-800">
       <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-12 sm:py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-2 space-y-4">

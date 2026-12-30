@@ -32,7 +32,6 @@ import {
   updateOrderClientAttachment,
 } from '../services/firestoreService';
 import { formatMoney, langName, ORDER_STAGES, stageLabel } from '../utils/pricing';
-import { withFileAccessParams } from '../utils/codes';
 import { InvoiceModal } from './InvoiceModal';
 import { PdfPreviewModal, type PreviewFilePayload } from './PdfPreviewModal';
 
@@ -120,11 +119,9 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           : null;
 
         if (accessBody) {
-          const accessHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
-          if (user && !codeSession) accessHeaders.Authorization = `Bearer ${await user.getIdToken()}`;
           const res = await fetch('/api/client-portal/access', {
             method: 'POST',
-            headers: accessHeaders,
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(accessBody),
           });
           const json = await res.json();
@@ -195,11 +192,11 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
     setCodeError('');
     const cleanCode = codeInput.trim().toUpperCase();
     const cleanPhone = phoneInput.trim();
-    if (!cleanCode || cleanPhone.replace(/\D/g, '').length < 8) {
+    if (!cleanCode || cleanPhone.replace(/\D/g, '').length < 4) {
       setCodeError(
         isAr
-          ? 'يرجى إدخال كود العميل ورقم الهاتف المسجل بالكامل.'
-          : 'Enter your Client Code (e.g. CLI-2026-0001) and your full registered phone number.'
+          ? 'يرجى إدخال كود العميل (مثال: CLI-2026-0001) وآخر 4 أرقام على الأقل من رقم الهاتف المسجل.'
+          : 'Enter your Client Code (e.g. CLI-2026-0001) and at least the last 4 digits of your phone.'
       );
       return;
     }
@@ -251,6 +248,13 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
   };
 
   const handleFileUpload = async (order: OrderItem, file: File) => {
+    if (!user) {
+      onToast(
+        isAr ? 'يرجى تسجيل الدخول عبر Google لرفع الملفات بأمان' : 'Sign in with Google to upload files securely',
+        'error'
+      );
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       onToast(isAr ? 'الحد الأقصى لحجم الملف 5 ميجابايت' : 'Maximum file size is 5 MB', 'error');
       return;
@@ -266,7 +270,10 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
 
       const res = await fetch('/api/files/upload', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${await user.getIdToken()}`,
+        },
         body: JSON.stringify({ fileName: file.name, dataBase64 }),
       });
       const data = await res.json();
@@ -286,6 +293,47 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       onToast(err instanceof Error ? err.message : 'Upload error', 'error');
     } finally {
       setUploadingId(null);
+    }
+  };
+
+  const getClientFileUrl = async (fileUrl: string, download = false): Promise<string> => {
+    if (!user) throw new Error(isAr ? 'سجل الدخول بحساب العميل لفتح الملف.' : 'Sign in with your client account to open this file.');
+    const fileId = fileUrl.split('?')[0].split('/').pop() || '';
+    const res = await fetch(`/api/files/${encodeURIComponent(fileId)}/access-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: await user.getIdToken() }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok || !data.accessToken) {
+      throw new Error(data.error || 'File access could not be verified.');
+    }
+    const url = new URL(fileUrl, window.location.origin);
+    url.searchParams.set('accessToken', data.accessToken);
+    if (download) url.searchParams.set('download', '1');
+    return `${url.pathname}${url.search}`;
+  };
+
+  const openClientFile = async (payload: PreviewFilePayload) => {
+    try {
+      const fileUrl = await getClientFileUrl(payload.fileUrl);
+      setPreviewPdf({ ...payload, fileUrl });
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'File access failed', 'error');
+    }
+  };
+
+  const downloadClientFile = async (fileUrl: string, fileName: string) => {
+    try {
+      const downloadUrl = await getClientFileUrl(fileUrl, true);
+      const anchor = document.createElement('a');
+      anchor.href = downloadUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'File download failed', 'error');
     }
   };
 
@@ -316,11 +364,11 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
   if (!user && !codeSession) {
     return (
       <section className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-10 sm:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="everest-reveal-stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Option 1: Client Code + Phone Verification */}
           <form
             onSubmit={handleCodeLogin}
-            className="bg-white border border-slate-200 rounded-2xl p-8 space-y-5 shadow-xs"
+            className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-8 space-y-5 shadow-xs"
           >
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-[#0B2D4D] text-[#E8C983] flex items-center justify-center shrink-0">
@@ -353,13 +401,13 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
               </div>
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
-                  {isAr ? 'رقم الهاتف المسجل بالكامل *' : 'Full Registered Phone Number *'}
+                  {isAr ? 'رقم الهاتف المسجل (أو آخر 4 أرقام للتحقق) *' : 'Registered Phone (or last 4 digits) *'}
                 </label>
                 <input
                   required
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
-                  placeholder="010..."
+                  placeholder="010... / 9900"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono-num text-sm focus:border-[#0B2D4D] focus:outline-none"
                 />
               </div>
@@ -378,7 +426,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           </form>
 
           {/* Option 2: Google Account Sign-In */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-between space-y-6 shadow-xs">
+          <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-8 flex flex-col justify-between space-y-6 shadow-xs">
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-[#0B2D4D]/5 text-[#0B2D4D] flex items-center justify-center">
                 <ShieldCheck className="w-6 h-6" />
@@ -429,7 +477,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
   return (
     <section className="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-10 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="everest-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
           <h1 className="text-2xl font-extrabold text-[#0B2D4D]">
             {isAr ? `مرحباً، ${displayName}` : `Welcome, ${displayName}`}
@@ -475,7 +523,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       </div>
 
       {/* Admin-Unlocked Documents Vault Section */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="px-6 py-4 bg-[#071E35] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <Unlock className="w-4 h-4 text-[#E8C983]" />
@@ -500,13 +548,12 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           )}
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="everest-reveal-stagger divide-y divide-slate-100">
           {documents.map((doc) => {
-            const dlUrl = withFileAccessParams(doc.fileUrl, { download: true });
             return (
               <div
                 key={doc.id}
-                className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="everest-reveal p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="min-w-0 flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
@@ -523,7 +570,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      setPreviewPdf({
+                      void openClientFile({
                         title: doc.title,
                         fileName: doc.fileName,
                         fileUrl: doc.fileUrl,
@@ -537,20 +584,20 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     <Eye className="w-3.5 h-3.5" />
                     {isAr ? 'معاينة PDF' : 'Preview'}
                   </button>
-                  <a
-                    href={dlUrl}
-                    download={doc.fileName}
+                  <button
+                    type="button"
+                    onClick={() => void downloadClientFile(doc.fileUrl, doc.fileName)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-[#0B2D4D] text-xs font-bold hover:bg-slate-50"
                   >
                     <Download className="w-3.5 h-3.5" />
                     {isAr ? 'تحميل' : 'Download'}
-                  </a>
+                  </button>
                 </div>
               </div>
             );
           })}
           {documents.length === 0 && (
-            <div className="p-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+            <div className="everest-reveal p-6 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
               <Lock className="w-5 h-5 text-slate-400" />
               <span>
                 {lockedDocsCount > 0
@@ -572,7 +619,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           {isAr ? 'جاري تحميل طلباتك...' : 'Loading your orders...'}
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-4">
+        <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-4">
           <FileText className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="text-lg font-bold text-[#0B2D4D]">
             {isAr ? 'لا توجد طلبات مسجلة بحسابك حتى الآن' : 'No orders found under your account yet'}
@@ -591,7 +638,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="everest-reveal-stagger space-y-5">
           {orders.map((order) => {
             const remaining = Math.max(0, order.totalAmount - order.paidAmount);
             const currentStageIdx = ORDER_STAGES.findIndex((s) => s.key === order.stage);
@@ -603,7 +650,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
             return (
               <article
                 key={order.id}
-                className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5"
+                className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-6 space-y-5"
               >
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -709,7 +756,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        setPreviewPdf({
+                        void openClientFile({
                           title: `${isAr ? 'ملف المصدر:' : 'Source:'} ${order.title}`,
                           fileName: order.sourceFileName || `${order.trackingCode}-source.pdf`,
                           fileUrl: order.sourceFileUrl!,
@@ -730,7 +777,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                       <button
                         type="button"
                         onClick={() =>
-                          setPreviewPdf({
+                          void openClientFile({
                             title: `${isAr ? 'النسخة المعتمدة:' : 'Certified:'} ${order.title}`,
                             fileName: order.deliverableFileName || `${order.trackingCode}-certified.pdf`,
                             fileUrl: order.deliverableFileUrl!,
@@ -744,14 +791,17 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                         <Eye className="w-3.5 h-3.5" />
                         {isAr ? 'معاينة النسخة المترجمة' : 'Preview Translation'}
                       </button>
-                      <a
-                        href={withFileAccessParams(order.deliverableFileUrl, { download: true })}
-                        download={order.deliverableFileName || `${order.trackingCode}.pdf`}
+                      <button
+                        type="button"
+                        onClick={() => void downloadClientFile(
+                          order.deliverableFileUrl!,
+                          order.deliverableFileName || `${order.trackingCode}.pdf`
+                        )}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {isAr ? 'تنزيل النسخة المترجمة' : 'Download Translation'}
-                      </a>
+                      </button>
                     </>
                   ) : deliverableLocked ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">

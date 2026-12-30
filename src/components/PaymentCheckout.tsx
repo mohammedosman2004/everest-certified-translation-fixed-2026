@@ -58,15 +58,6 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
   const [initiating, setInitiating] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const stripeSessionId = params.get('session_id');
-    if (stripeSessionId && params.get('pay_status') === 'success') {
-      setGateway('stripe');
-      setReferenceInput(stripeSessionId);
-    }
-  }, []);
-
-  useEffect(() => {
     const idToLoad = (initialLinkId || '').trim();
     setLinkCodeInput(idToLoad);
     if (!idToLoad) {
@@ -123,7 +114,6 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
           amount: finalAmount,
           currency: link.currency,
           gateway,
-          linkId: link.id,
           orderCode: link.orderCode,
           title: link.title,
         }),
@@ -138,9 +128,9 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
         setReferenceInput(data.suggestedRef);
       }
       onToast(
-        data.manual
-          ? (isAr ? 'بعد التحويل، أدخل رقم العملية الحقيقي لإرساله إلى الإدارة للمراجعة.' : 'After transferring, enter the actual transaction reference to submit it for admin review.')
-          : (isAr ? 'تم تجهيز جلسة الدفع. سيتم تأكيد السداد بعد تحقق بوابة الدفع أو اعتماد الإدارة.' : 'Payment session prepared. Settlement will be confirmed after gateway verification or admin approval.'),
+        isAr
+          ? 'تم تجهيز جلسة الدفع الآمنة — أدخل أو أكد رقم المرجع لإتمام التحقق الفوري'
+          : 'Secure session initialized — confirm reference to complete automatic verification',
         'info'
       );
     } catch (err) {
@@ -174,24 +164,12 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
         body: JSON.stringify({
           gateway,
           reference: referenceInput.trim(),
-          linkId: link.id,
           orderCode: link.orderCode,
           amount: finalAmount,
-          promoCode: appliedPromo?.code || '',
-          discountAmount,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Verification failed');
-      if (data.pendingReview) {
-        onToast(
-          isAr
-            ? 'تم إرسال إثبات السداد إلى الإدارة للمراجعة. لن يُعتبر الطلب مدفوعاً قبل اعتماد الإدارة.'
-            : 'Payment reference submitted for admin review. The order will remain unpaid until the payment is independently confirmed.',
-          'info'
-        );
-        return;
-      }
 
       const paidAt = data.verifiedAt || new Date().toISOString();
       const settledUpdates = {
@@ -251,7 +229,7 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
 
   return (
     <section className="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="everest-reveal flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img
             src={ASSETS.crest}
@@ -264,12 +242,12 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
               {isAr ? 'بوابة الدفع الإلكتروني المؤمّنة — إيفرست' : 'EVEREST Secure Hosted Checkout'}
             </h1>
             <p className="text-xs text-slate-500">
-              {isAr ? 'تأكيد السداد بعد التحقق من العملية واعتمادها' : 'Payment confirmation after independent verification and approval'}
+              {isAr ? 'تحقق آلي فوري وإصدار إيصال رقمي معتمد' : 'Automated transaction verification & instant official receipt'}
             </p>
           </div>
         </div>
 
-        <form onSubmit={loadByCode} className="flex items-center gap-2 no-print">
+        <form onSubmit={loadByCode} className="everest-reveal flex items-center gap-2 no-print">
           <input
             value={linkCodeInput}
             onChange={(e) => setLinkCodeInput(e.target.value)}
@@ -286,17 +264,17 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
       </div>
 
       {loading ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
+        <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
           {isAr ? 'جاري تحميل بيانات السداد...' : 'Loading invoice...'}
         </div>
       ) : !link ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-2">
+        <div className="everest-reveal everest-motion-card bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-2">
           <p className="text-sm font-bold text-[#0B2D4D]">
             {isAr ? 'أدخل رقم رابط الدفع (مثال: PAY-1001)' : 'Enter a valid payment link code (e.g. PAY-1001)'}
           </p>
         </div>
       ) : link.status === 'paid' ? (
-        <div className="bg-white border border-emerald-200 rounded-2xl p-8 space-y-6">
+        <div className="everest-reveal everest-motion-card bg-white border border-emerald-200 rounded-2xl p-8 space-y-6">
           <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-10 h-10 text-emerald-600" />
@@ -345,18 +323,18 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Payment Methods & Verification */}
-          <form onSubmit={handleVerifyAndSettle} className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+          <form onSubmit={handleVerifyAndSettle} className="everest-reveal everest-motion-card lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
             <div className="space-y-2.5">
               <h2 className="text-sm font-bold text-[#0B2D4D]">
                 {isAr ? '1. اختر وسيلة الدفع المناسبة' : '1. Select Payment Method'}
               </h2>
-              <div className="space-y-2">
+              <div className="everest-reveal-stagger space-y-2">
                 {gateways.map((gw) => (
                   <button
                     key={gw.id}
                     type="button"
                     onClick={() => setGateway(gw.id)}
-                    className={`w-full p-3.5 rounded-xl border text-start flex items-center justify-between gap-3 transition ${
+                    className={`everest-reveal w-full p-3.5 rounded-xl border text-start flex items-center justify-between gap-3 transition ${
                       gateway === gw.id
                         ? 'border-[#0B2D4D] bg-[#0B2D4D]/5'
                         : 'border-slate-200 hover:border-slate-300'
@@ -382,7 +360,7 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
             </div>
 
             {(gateway === 'instapay' || gateway === 'vodafone') && (
-              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-2">
+              <div className="everest-reveal p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-2">
                 <div className="font-bold text-[#0B2D4D]">
                   {gateway === 'instapay'
                     ? isAr
@@ -462,7 +440,7 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
           </form>
 
           {/* Invoice Summary */}
-          <aside className="lg:col-span-5 bg-[#0B2D4D] text-white rounded-2xl p-6 space-y-5">
+          <aside className="everest-reveal everest-motion-card lg:col-span-5 bg-[#0B2D4D] text-white rounded-2xl p-6 space-y-5">
             <div className="border-b border-white/15 pb-4">
               <div className="text-xs text-[#E8C983] font-mono-num">
                 {link.id} · {link.orderCode}
@@ -506,8 +484,8 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
               <ShieldCheck className="w-4 h-4 text-[#E8C983] shrink-0" />
               <span>
                 {isAr
-                  ? 'لا يتم اعتماد أي مرجع يدخله العميل قبل مراجعة إثبات السداد من الإدارة.'
-                  : 'Customer references are not treated as payment until independently reviewed by an administrator.'}
+                  ? 'حماية ضد تكرار المرجع وإصدار كود تحقق مشفر SHA-256 فور السداد.'
+                  : 'Anti-replay verification with SHA-256 digital settlement seal.'}
               </span>
             </div>
           </aside>
