@@ -1,0 +1,19 @@
+{
+  "name": "EVEREST Global Certified Translation OS",
+  "short_name": "EVEREST OS",
+  "description": "Enterprise Certified Translation Center Management, Live Order Tracking & Online Payment System",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#051121",
+  "theme_color": "#051121",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "assets/everest-logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

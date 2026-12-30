@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVEREST Admin OS | منظومة إدارة مركز الترجمة والمكان</title>
+  <link rel="icon" type="image/png" href="assets/everest-logo-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#051121" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div class="admin-login" id="loginScreen">
+    <canvas class="everest-bg-canvas" data-everest-bg data-anchor=".login-crest"></canvas>
+    <form class="adm-card" style="max-width:440px;width:100%;padding:30px;border-radius:22px;" onsubmit="adminLogin(event)">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="hero-emblem login-crest" style="width:118px;height:118px;margin-bottom:14px;">
+          <div class="crest-img-wrap"><img src="assets/everest-logo-icon.png" alt="EVEREST Crest" /></div>
+        </div>
+        <h2 style="font-weight:900;color:var(--navy-900);">منظومة EVEREST Enterprise OS</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">إدارة المؤسسة • الاستقبال POS • روابط الدفع API • الخصومات • الفروع</p>
+      </div>
+      <label class="field-label">اسم المستخدم</label>
+      <input class="field-input" id="admUser" value="EVEREST-DEMO" required placeholder="اسم المستخدم" />
+      <label class="field-label">كلمة المرور</label>
+      <input class="field-input" type="password" id="admPass" value="PREVIEW-ONLY" required placeholder="كلمة المرور" />
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">دخول إلى منظومة الإدارة 🚀</button>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft btn-xs" onclick="document.getElementById('admUser').value='EVEREST-DEMO';document.getElementById('admPass').value='PREVIEW-ONLY';">مدير النظام (كامل)</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('admUser').value='reception';document.getElementById('admPass').value='PREVIEW-ONLY';">استقبال المكتب (صلاحيات محددة)</button>
+      </div>
+      <div style="text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <a href="index.html" style="color:var(--cyan-600);font-weight:800;text-decoration:none;font-size:0.84rem;">← العودة لواجهة الموقع وبوابة العملاء</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- ================= ADMIN OS SHELL ================= -->
+  <div class="admin-shell" id="adminShell">
+    <aside class="admin-sidebar no-print" id="adminSidebar">
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:6px;">
+        <img src="assets/everest-logo-icon.png" alt="EVEREST" style="width:42px;height:42px;border-radius:50%;background:#051121;padding:2px;border:1.5px solid rgba(212,175,95,0.6);" />
+        <div>
+          <strong style="display:block;font-size:0.96rem;color:#fff;letter-spacing:0.6px;">EVEREST OS</strong>
+          <small id="adminRoleLabel" style="color:#e6c57a;font-weight:800;font-size:0.72rem;">مدير النظام</small>
+        </div>
+        <button type="button" class="drawer-close-btn" onclick="toggleAdminDrawer(false)" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="sidebarMenu" style="display:flex;flex-direction:column;gap:3px;"></div>
+      <div style="margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;">
+        <a class="btn btn-primary btn-sm" href="index.html" target="_blank">موقع وبوابة العملاء ↗</a>
+        <a class="btn btn-gold btn-sm" href="pay.html" target="_blank">صفحة الدفع السريع 💳</a>
+        <a class="btn btn-glass btn-sm" href="notifications.html" target="_blank">بوابة الإشعارات 🔔</a>
+        <button type="button" class="btn btn-danger btn-sm" onclick="adminLogout()">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop no-print" id="adminBackdrop" onclick="toggleAdminDrawer(false)"></div>
+
+    <main class="admin-main">
+      <div class="admin-topbar no-print">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="mob-menu-btn" onclick="toggleAdminDrawer()">☰ القائمة</button>
+          <div>
+            <h2 id="activePanelTitle" style="font-weight:900;font-size:1.15rem;color:var(--navy-900);line-height:1.2;">لوحة القيادة</h2>
+            <small id="todayDateLabel" style="color:var(--muted);font-size:0.74rem;"></small>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input class="field-input" id="globalOrderJump" style="width:170px;margin:0;padding:7px 12px;font-size:0.8rem;" placeholder="بحث سريع برقم التتبع..." onkeydown="if(event.key==='Enter') jumpToOrder(this.value)" />
+          <button type="button" class="btn btn-navy btn-sm" onclick="selectSection('AI_COPILOT')">🤖 مساعد AI</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="selectSection('POS_INTAKE')">+ طلب سريع</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMyAccountModal()" title="تغيير اسم المستخدم وكلمة المرور">👤 حسابي</button>
+          <span class="badge badge-success" id="dbLiveBadge">● SQLite DB حية</span>
+        </div>
+      </div>
+
+      <div id="panelContainer"></div>
+    </main>
+  </div>
+
+  <!-- Dynamic Modal & Toast -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-card modal-lg" id="modalCard"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-store.js"></script>
+  <script>
+    const ES = window.EverestStore;
+    let adminUser = ES.getAdminSession();
+    let activeSection = 'DASHBOARD';
+    let workflowViewMode = 'KANBAN'; // KANBAN | TABLE
+    let workflowFilterStage = 'ALL';
+    let workflowSearch = '';
+    let financeFilterType = 'ALL'; // ALL | INCOME | EXPENSE
+    let crmFilter = 'ALL'; // ALL | فرد | شركة | VIP | DUE
+    let cmsTab = 'COMPANY'; // COMPANY | PROJECTS | TESTIMONIALS | STATS | FAQS
+    let attSubTab = 'IN'; // IN | OUT | SCHEDULE
+    let reportTab = 'SEARCH'; // SEARCH | ARCHIVE
+    let currentReportObj = null;
+    let modalLocked = false;
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._at);
+      window._at = setTimeout(() => { t.style.display = 'none'; }, 3400);
+    }
+
+    function openModal(html, large = true, locked = false) {
+      modalLocked = Boolean(locked);
+      const card = document.getElementById('modalCard');
+      card.className = large ? 'modal-card modal-lg' : 'modal-card';
+      card.innerHTML = html;
+      document.getElementById('modalBg').style.display = 'flex';
+    }
+    function closeModal(force = false) {
+      if (modalLocked && !force) return toast('يجب تحديث كلمة المرور أولاً قبل المتابعة 🔐');
+      modalLocked = false;
+      document.getElementById('modalBg').style.display = 'none';
+    }
+    document.getElementById('modalBg').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBg') closeModal();
+    });
+
+    function actorName() {
+      return adminUser ? (adminUser.role === 'SUPER_ADMIN' ? 'مدير النظام' : adminUser.username) : 'الإدارة';
+    }
+
+    /* ================= AUTH & SHELL ================= */
+    function adminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('admUser').value.trim();
+      const p = document.getElementById('admPass').value.trim();
+      const st = ES.getState();
+      if (u.toLowerCase() === 'everest-demo' && p.toLowerCase() === 'preview-only') {
+        adminUser = { username: 'EVEREST-DEMO', role: 'SUPER_ADMIN', roleTitle: 'مدير النظام العام', allowedSections: null };
+        ES.setAdminSession(adminUser);
+        enterShell();
+        return;
+      }
+      const sub = (st.subAdmins || []).find(s => s.username.toLowerCase() === u.toLowerCase() && s.password === p);
+      if (sub) {
+        if (sub.isBlocked) return toast('هذا الحساب محظور من مدير النظام');
+        adminUser = { username: sub.username, role: 'SUB_ADMIN', roleTitle: sub.roleTitle || 'مسؤول فرعي', allowedSections: sub.allowedSections };
+        ES.setAdminSession(adminUser);
+        enterShell();
+        return;
+      }
+      toast('بيانات الدخول غير صحيحة');
+    }
+
+    function adminLogout() {
+      ES.setAdminSession(null);
+      adminUser = null;
+      document.getElementById('adminShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'grid';
+    }
+
+    function allowedList() {
+      if (!adminUser || adminUser.role === 'SUPER_ADMIN' || !adminUser.allowedSections) return ES.ADMIN_SECTIONS;
+      const liveSub = (ES.getState().subAdmins || []).find(s => s.username.toLowerCase() === String(adminUser.username || '').toLowerCase());
+      const allowed = new Set([...(liveSub?.allowedSections || adminUser.allowedSections || []), 'AI_COPILOT', 'APPROVALS']);
+      return ES.ADMIN_SECTIONS.filter(s => allowed.has(s.key));
+    }
+
+    function enterShell() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminShell').style.display = 'grid';
+      document.getElementById('adminRoleLabel').textContent = adminUser.role === 'SUPER_ADMIN'
+        ? 'مدير النظام العام'
+        : `${adminUser.roleTitle || 'مسؤول فرعي'} (${adminUser.username})`;
+      document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const permitted = allowedList();
+      if (permitted.length && !permitted.some(s => s.key === activeSection)) activeSection = permitted[0].key;
+      renderSidebar();
+      renderPanel();
+      if (typeof checkMandatoryPasswordChange === 'function') checkMandatoryPasswordChange();
+    }
+
+    function toggleAdminDrawer(force) {
+      const aside = document.getElementById('adminSidebar');
+      const bg = document.getElementById('adminBackdrop');
+      if (!aside || !bg) return;
+      const open = typeof force === 'boolean' ? force : !aside.classList.contains('open');
+      aside.classList.toggle('open', open);
+      bg.classList.toggle('show', open);
+    }
+
+    function selectSection(key) {
+      const permitted = allowedList();
+      if (!permitted.some(s => s.key === key)) return toast('ليس لديك صلاحية الوصول لهذا القسم');
+      activeSection = key;
+      toggleAdminDrawer(false);
+      renderSidebar();
+      renderPanel();
+    }
+
+    function jumpToOrder(q) {
+      const term = String(q || '').trim().toUpperCase();
+      if (!term) return;
+      const st = ES.getState();
+      const ord = (st.orders || []).find(o => o.trackingCode.toUpperCase().includes(term) || o.clientName.toUpperCase().includes(term));
+      if (ord) {
+        openOrderCommandModal(ord.id);
+      } else {
+        toast('لم يتم العثور على طلب مطابق لـ: ' + term);
+      }
+    }
+
+    function renderSidebar() {
+      const st = ES.getState();
+      const permitted = allowedList();
+      const badges = {
+        WORKFLOW_BOARD: (st.orders || []).filter(o => !['DELIVERED', 'CANCELLED'].includes(o.stage)).length,
+        QUOTES: (st.quotes || []).filter(q => q.status === 'جديد').length,
+        APPROVALS: (st.approvalRequests || []).filter(a => a.status === 'PENDING').length,
+        PAYMENT_API: (st.paymentLinks || []).filter(l => l.status === 'ACTIVE').length,
+        PAYMENTS: (st.paymentRequests || []).filter(p => p.status === 'PENDING').length,
+        BRANCHES_INVENTORY: (st.inventory || []).filter(i => Number(i.qty) <= Number(i.minQty)).length
+      };
+      const dbBadge = document.getElementById('dbLiveBadge');
+      if (dbBadge) {
+        const srv = ES.getServerStatus();
+        const cloudOn = Boolean(st.cloudSyncConfig?.gmailBridgeUrl);
+        dbBadge.textContent = srv.connected
+          ? (cloudOn ? '● SQLite + Gmail Cloud حية' : '● قاعدة بيانات SQLite حية')
+          : '● مزامنة محلية';
+      }
+      let html = '';
+      let lastGroup = '';
+      permitted.forEach(s => {
+        if (s.group && s.group !== lastGroup) {
+          html += `<div class="side-group-label">${ES.esc(s.group)}</div>`;
+          lastGroup = s.group;
+        }
+        const b = badges[s.key];
+        html += `
+          <button type="button" class="side-btn ${s.key === activeSection ? 'active' : ''}" onclick="selectSection('${s.key}')">
+            <span>${s.icon}</span>
+            <span>${ES.esc(s.title)}</span>
+            ${b > 0 ? `<span class="side-badge" style="${s.key === 'APPROVALS' ? 'background:#dc2626;color:#fff;' : ''}">${b}</span>` : ''}
+          </button>`;
+      });
+      document.getElementById('sidebarMenu').innerHTML = html;
+    }
+
+    /* ================= MAIN PANEL ROUTER ================= */
+    function renderPanel() {
+      const st = ES.getState();
+      const secObj = ES.ADMIN_SECTIONS.find(s => s.key === activeSection) || { title: activeSection };
+      document.getElementById('activePanelTitle').textContent = secObj.title;
+      const box = document.getElementById('panelContainer');
+
+      if (activeSection === 'DASHBOARD') renderDashboard(st, box);
+      else if (activeSection === 'POS_INTAKE') renderPosIntake(st, box);
+      else if (activeSection === 'WORKFLOW_BOARD') renderWorkflowBoard(st, box);
+      else if (activeSection === 'QUOTES') renderQuotesPanel(st, box);
+      else if (activeSection === 'CLIENTS_CRM') renderClientsCrm(st, box);
+      else if (activeSection === 'TRANSLATORS') renderTranslatorsPanel(st, box);
+      else if (activeSection === 'AI_COPILOT') renderAiCopilotPanel(st, box);
+      else if (activeSection === 'APPROVALS') renderApprovalsPanel(st, box);
+      else if (activeSection === 'PAYMENT_API') renderPaymentApiPanel(st, box);
+      else if (activeSection === 'PROMOS_DISCOUNTS') renderPromosPanel(st, box);
+      else if (activeSection === 'FINANCE') renderFinancePanel(st, box);
+      else if (activeSection === 'PAYMENTS') renderPaymentsPanel(st, box);
+      else if (activeSection === 'BRANCHES_INVENTORY') renderBranchesInventoryPanel(st, box);
+      else if (activeSection === 'SERVICES_PRICING') renderServicesPricingPanel(st, box);
+      else if (activeSection === 'CONTENT_CMS') renderContentCmsPanel(st, box);
+      else if (activeSection === 'ATTENDANCE') renderAttendancePanel(st, box);
+      else if (activeSection === 'CLOUD_SYNC') renderCloudSyncPanel(st, box);
+      else if (activeSection === 'REPORTS_BACKUP') renderReportsBackupPanel(st, box);
+      else if (activeSection === 'PERMISSIONS') renderPermissionsPanel(st, box);
+      else if (activeSection === 'NOTIFICATIONS') renderNotificationsPanel(st, box);
+    }
+
+    /* ================= 1. EXECUTIVE DASHBOARD ================= */
+    function renderDashboard(st, box) {
+      const orders = st.orders || [];
+      const txs = st.transactions || [];
+      const today = new Date().toISOString().slice(0, 10);
+      const totalIncome = txs.filter(t => t.type === 'INCOME').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExpense = txs.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const netProfit = totalIncome - totalExpense;
+      const receivables = orders.filter(o => o.stage !== 'CANCELLED').reduce((s, o) => s + Number(o.remainingAmount || 0), 0);
+      const activeOrders = orders.filter(o => !['DELIVERED', 'CANCELLED'].includes(o.stage));
+      const dueUrgent = activeOrders.filter(o => o.dueDate <= today || o.urgency === 'urgent');
+      const newQuotes = (st.quotes || []).filter(q => q.status === 'جديد').length;
+
+      box.innerHTML = `
+        <div class="kpi-grid-6">
+          <div class="kpi-box">
+            <strong style="color:var(--green-ink);">${totalIncome.toLocaleString('ar-EG')} ج.م</strong>
+            <span>إجمالي الإيرادات المحصّلة</span>
+            <div class="kpi-sub">من الخزينة والمدفوعات</div>
+          </div>
+          <div class="kpi-box">
+            <strong style="color:var(--navy-900);">${netProfit.toLocaleString('ar-EG')} ج.م</strong>
+            <span>صافي الربح الحالي</span>
+            <div class="kpi-sub">المصروفات: ${totalExpense.toLocaleString('ar-EG')} ج.م</div>
+          </div>
+          <div class="kpi-box">
+            <strong style="color:var(--amber-ink);">${receivables.toLocaleString('ar-EG')} ج.م</strong>
+            <span>المتبقي لدى العملاء</span>
+            <div class="kpi-sub">${orders.filter(o => o.remainingAmount > 0).length} فواتير غير مكتملة</div>
+          </div>
+          <div class="kpi-box">
+            <strong style="color:var(--cyan-600);">${activeOrders.length}</strong>
+            <span>طلبات ترجمة نشطة</span>
+            <div class="kpi-sub">جاهز للاستلام: ${orders.filter(o => o.stage === 'READY').length}</div>
+          </div>
+          <div class="kpi-box">
+            <strong style="color:${dueUrgent.length ? 'var(--red)' : 'var(--green-ink)'};">${dueUrgent.length}</strong>
+            <span>تسليم اليوم / عاجل</span>
+            <div class="kpi-sub">متابعة أولوية قصوى</div>
+          </div>
+          <div class="kpi-box">
+            <strong style="color:var(--gold-600);">${newQuotes}</strong>
+            <span>طلبات تسعير جديدة</span>
+            <div class="kpi-sub">بانتظار التحويل لطلب</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns:minmax(0,1.35fr) minmax(280px,0.65fr);align-items:start;">
+          <div class="adm-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <h3 style="font-weight:900;">التحليل المالي: الإيرادات مقابل المصروفات</h3>
+              <div style="display:flex;gap:12px;font-size:0.76rem;font-weight:800;">
+                <span style="color:#0b84a6;">● الإيرادات</span>
+                <span style="color:#d97706;">● المصروفات</span>
+              </div>
+            </div>
+            <canvas id="financeChart" width="700" height="230" style="width:100%;max-height:230px;"></canvas>
+          </div>
+
+          <div class="adm-card">
+            <h3 style="font-weight:900;margin-bottom:12px;">توزيع مراحل العمل</h3>
+            ${ES.ORDER_STAGES.filter(s => s.key !== 'CANCELLED').map(s => {
+              const cnt = orders.filter(o => o.stage === s.key).length;
+              const pct = orders.length ? Math.round((cnt / orders.length) * 100) : 0;
+              return `
+                <div style="margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+                    <span>${s.labelAr}</span><span>${cnt} (${pct}%)</span>
+                  </div>
+                  <div class="progress-track"><i style="width:${pct}%;background:${s.color};"></i></div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-weight:900;">الطلبات العاجلة ومواعيد التسليم القريبة</h3>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="selectSection('POS_INTAKE')">+ تسجيل طلب بالمكتب</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="selectSection('WORKFLOW_BOARD')">لوحة Kanban ←</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم التتبع</th><th>العميل والمستند</th><th>اللغات</th><th>المترجم</th><th>موعد التسليم</th><th>المتبقي</th><th>المرحلة</th><th>إجراء</th></tr></thead>
+              <tbody>
+                ${activeOrders.slice(0, 6).map(o => {
+                  const stg = ES.getStageMeta(o.stage);
+                  const isDue = o.dueDate <= today;
+                  return `
+                    <tr>
+                      <td><strong dir="ltr">${ES.esc(o.trackingCode)}</strong><br><small style="color:var(--muted);">${ES.esc(o.source)}</small></td>
+                      <td><strong>${ES.esc(o.clientName)}</strong><br><small style="color:var(--muted);">${ES.esc(o.title)}</small></td>
+                      <td>${ES.esc(o.sourceLang)} ← ${ES.esc(o.targetLang)}</td>
+                      <td>${ES.esc(o.translatorName || 'غير مسند')}</td>
+                      <td><span class="badge ${isDue ? 'badge-danger' : 'badge-neutral'}">${ES.esc(o.dueDate)}</span></td>
+                      <td><strong style="color:${o.remainingAmount > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${o.remainingAmount} ج.م</strong></td>
+                      <td><span class="badge" style="background:${stg.bg};color:${stg.color};">${stg.labelAr}</span></td>
+                      <td><button type="button" class="btn btn-soft btn-xs" onclick="openOrderCommandModal('${o.id}')">إدارة ↗</button></td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">لا توجد طلبات نشطة حالياً</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      drawFinanceChart(totalIncome, totalExpense);
+    }
+
+    function drawFinanceChart(totalIncome, totalExpense) {
+      const c = document.getElementById('financeChart');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const months = ['يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const inc = [0.58, 0.68, 0.76, 0.84, 0.92, 1.0].map(f => Math.round(Math.max(4500, totalIncome) * f));
+      const exp = [0.62, 0.55, 0.68, 0.72, 0.85, 1.0].map(f => Math.round(Math.max(1500, totalExpense) * f));
+      const w = c.width, h = c.height;
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const cw = w - padL - padR, ch = h - padT - padB;
+      const max = Math.max(5000, Math.ceil(Math.max(...inc, ...exp) * 1.18));
+      const slot = cw / months.length;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch * i / 4);
+        const val = Math.round(max * (1 - i / 4));
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+        ctx.fillText(val.toLocaleString('en-US'), padL - 8, y + 4);
+      }
+
+      months.forEach((m, i) => {
+        const cx = padL + i * slot + slot / 2;
+        const bw = 20;
+        const h1 = (inc[i] / max) * ch;
+        const h2 = (exp[i] / max) * ch;
+        ctx.fillStyle = '#0b84a6';
+        ctx.fillRect(cx - bw - 2, padT + ch - h1, bw, h1);
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(cx + 2, padT + ch - h2, bw, h2);
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
+        ctx.fillText(m, cx, h - 10);
+      });
+    }
+
+    /* ================= 2. POS / IN-OFFICE DESK INTAKE ================= */
+    function renderPosIntake(st, box) {
+      const services = Object.keys(st.pricingConfig.serviceMultipliers);
+      const langs = Object.keys(st.pricingConfig.languageMultipliers);
+      const translators = st.translators || [];
+      const clients = st.clients || [];
+      const methods = (st.paymentMethods || []).filter(m => m.isEnabled);
+
+      box.innerHTML = `
+        <form class="quote-grid" onsubmit="submitPosOrder(event)">
+          <div class="adm-card" style="margin:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="font-weight:900;">🖥️ شاشة استقبال المكتب (إدخال يدوي مرن واختياري)</h3>
+                <small style="color:var(--muted);">معظم الخانات اختيارية للموظف — اكتب التفاصيل يدوياً بحرية أو اختر من القوائم.</small>
+              </div>
+              <button type="button" class="btn btn-soft btn-xs" onclick="selectSection('AI_COPILOT')">🤖 استشر مساعد AI بالتسعير</button>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label class="field-label">عميل مسجل (اختياري)</label>
+                <select class="field-input" id="posClientSelect" onchange="fillPosClient(this.value)">
+                  <option value="">— إدخال يدوي لعميل جديد —</option>
+                  ${clients.map(c => `<option value="${ES.esc(c.studentId)}">${ES.esc(c.username)} (${ES.esc(c.phone)})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">الفرع / مصدر الطلب (اختياري)</label>
+                <select class="field-input" id="posSource">
+                  <option value="مكتب / حضوري">🏢 مكتب / حضوري</option>
+                  <option value="واتساب">💬 واتساب</option>
+                  <option value="شركات B2B">💼 شركات B2B</option>
+                  <option value="الموقع">🌐 الموقع الإلكتروني</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div><label class="field-label">اسم العميل (يدوي)</label><input class="field-input" id="posName" placeholder="اكتب اسم العميل (اختياري)" /></div>
+              <div><label class="field-label">الهاتف / واتساب (اختياري)</label><input class="field-input" id="posPhone" placeholder="010... (اختياري)" /></div>
+              <div><label class="field-label">تصنيف العميل</label><select class="field-input" id="posClientType"><option value="فرد">فرد</option><option value="شركة">شركة B2B</option></select></div>
+            </div>
+
+            <label class="field-label">بيان المستند / الطلب (يدوي حر)</label>
+            <input class="field-input" id="posTitle" placeholder="مثال: 4 شهادات ميلاد أو أي وصف يدوي يكتبه الموظف" />
+
+            <div class="grid-3">
+              <div>
+                <label class="field-label">الخدمة (قائمة أو كتابة يدوية)</label>
+                <input class="field-input" list="posServiceList" id="posService" value="ترجمة وثائق معتمدة" oninput="recalcPosTotal()" placeholder="اكتب أي خدمة..." />
+                <datalist id="posServiceList">${services.map(s => `<option value="${ES.esc(s)}">`).join('')}</datalist>
+              </div>
+              <div>
+                <label class="field-label">من لغة (يدوي أو قائمة)</label>
+                <input class="field-input" list="posLangList" id="posFrom" value="العربية" oninput="recalcPosTotal()" />
+              </div>
+              <div>
+                <label class="field-label">إلى لغة (يدوي أو قائمة)</label>
+                <input class="field-input" list="posLangList" id="posTo" value="الإنجليزية" oninput="recalcPosTotal()" />
+                <datalist id="posLangList">${langs.map(l => `<option value="${ES.esc(l)}">`).join('')}</datalist>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div><label class="field-label">عدد الصفحات (اختياري)</label><input class="field-input" type="number" min="1" id="posPages" value="1" oninput="recalcPosTotal()" /></div>
+              <div>
+                <label class="field-label">سرعة التسليم (اختياري)</label>
+                <select class="field-input" id="posUrgency" onchange="recalcPosTotal()">
+                  <option value="standard">عادي (2-3 أيام)</option>
+                  <option value="express">سريع (24 ساعة)</option>
+                  <option value="urgent">عاجل (8 ساعات)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">إسناد لمترجم (اختياري)</label>
+                <select class="field-input" id="posTranslator" onchange="recalcPosTotal()">
+                  <option value="">— غير محدد / لاحقاً —</option>
+                  ${translators.map(t => `<option value="${ES.esc(t.id)}">${ES.esc(t.name)} (${t.ratePerPage} ج.م/ص)</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="addon-checks" style="margin-bottom:12px;">
+              <label class="addon-check"><input type="checkbox" id="posStamp" onchange="recalcPosTotal()" /> <span>ختم الاعتماد الرسمي (+${st.pricingConfig.stampFee} ج.م)</span></label>
+              <label class="addon-check"><input type="checkbox" id="posNotary" onchange="recalcPosTotal()" /> <span>تصديق خارجية / شهر عقاري (+${st.pricingConfig.notaryFee} ج.م)</span></label>
+            </div>
+
+            <div class="grid-2">
+              <div><label class="field-label">مرفق مستند (اختياري)</label><input class="field-input" type="file" id="posFile" /></div>
+              <div><label class="field-label">ملاحظات الموظف اليدوية (اختياري)</label><input class="field-input" id="posNotes" placeholder="اكتب أي تفاصيل أو موعد محدد..." /></div>
+            </div>
+          </div>
+
+          <div class="quote-summary" style="align-self:start;">
+            <div>
+              <small style="color:#94b8d7;font-weight:800;">ملخص الفاتورة (تلقائي أو سعر يدوي حر)</small>
+              <div class="quote-price" id="posGrandTotal">0 ج.م</div>
+              <div style="font-size:0.8rem;color:#7dd3fc;margin-bottom:12px;" id="posDueText"></div>
+
+              <div class="quote-breakdown" id="posBreakdown"></div>
+
+              <div style="margin-top:12px;">
+                <label class="field-label" style="color:#fde68a;">✍️ سعر يدوي متفق عليه (اختياري — اتركه فارغاً للحساب التلقائي)</label>
+                <input class="field-input" type="number" min="0" id="posManualPrice" placeholder="مثال: 500" oninput="recalcPosTotal()" />
+
+                <label class="field-label" style="color:#cbd9ea;">خصم (ج.م — للموظف المقيد يتطلب موافقة الأدمن)</label>
+                <input class="field-input" type="number" min="0" id="posDiscount" value="0" oninput="recalcPosTotal()" />
+
+                <label class="field-label" style="color:#cbd9ea;">المدفوع مقدماً الآن (ج.م — اختياري)</label>
+                <input class="field-input" type="number" min="0" id="posPaid" value="0" oninput="recalcPosTotal()" />
+
+                <label class="field-label" style="color:#cbd9ea;">وسيلة التحصيل</label>
+                <select class="field-input" id="posPayMethod">
+                  ${methods.map(m => `<option value="${ES.esc(m.name)}">${ES.esc(m.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div style="background:rgba(255,255,255,0.1);padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;font-size:0.86rem;font-weight:900;">
+                <span>المتبقي عند الاستلام:</span>
+                <span id="posRemaining" style="color:#fde68a;">0 ج.م</span>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-white" style="width:100%;margin-top:16px;">حفظ الطلب وإصدار الإيصال 🖨️</button>
+          </div>
+        </form>
+      `;
+      recalcPosTotal();
+    }
+
+    function fillPosClient(clientId) {
+      if (!clientId) return;
+      const st = ES.getState();
+      const c = (st.clients || []).find(x => x.studentId === clientId);
+      if (!c) return;
+      document.getElementById('posName').value = c.username;
+      document.getElementById('posPhone').value = c.phone;
+      document.getElementById('posClientType').value = c.clientType || 'فرد';
+    }
+
+    function recalcPosTotal() {
+      const st = ES.getState();
+      const pages = Math.max(1, Number(document.getElementById('posPages')?.value || 1));
+      const serviceType = document.getElementById('posService')?.value || 'ترجمة وثائق معتمدة';
+      const sourceLang = document.getElementById('posFrom')?.value || 'العربية';
+      const targetLang = document.getElementById('posTo')?.value || 'الإنجليزية';
+      const urgency = document.getElementById('posUrgency')?.value || 'standard';
+      const requiresStamp = !!document.getElementById('posStamp')?.checked;
+      const requiresNotary = !!document.getElementById('posNotary')?.checked;
+      const manualVal = document.getElementById('posManualPrice')?.value;
+      const discount = Math.max(0, Number(document.getElementById('posDiscount')?.value || 0));
+
+      const est = ES.calculateEstimate({
+        unitMode: 'pages', pages, serviceType, sourceLang, targetLang, urgency, requiresStamp, requiresNotary, currency: 'EGP'
+      }, st);
+      const baseGross = (manualVal !== '' && manualVal != null && Number(manualVal) >= 0) ? Number(manualVal) : est.totalEGP;
+      const grand = Math.max(0, baseGross - discount);
+      const paidEl = document.getElementById('posPaid');
+      const paid = Math.min(grand, Math.max(0, Number(paidEl?.value || 0)));
+      const rem = Math.max(0, grand - paid);
+
+      const trId = document.getElementById('posTranslator')?.value || '';
+      const tr = (st.translators || []).find(t => t.id === trId);
+      const trCost = tr ? (Number(tr.ratePerPage || 0) * pages) : 0;
+
+      document.getElementById('posGrandTotal').textContent = grand.toLocaleString('ar-EG') + ' ج.م';
+      document.getElementById('posDueText').textContent = `موعد التسليم المقترح: ${est.dueDate} (${est.urgencyInfo.labelAr})`;
+      document.getElementById('posRemaining').textContent = rem.toLocaleString('ar-EG') + ' ج.م';
+      document.getElementById('posBreakdown').innerHTML = `
+        <div><span>${manualVal !== '' && manualVal != null ? 'سعر يدوي محدد بالاستقبال' : `الترجمة (${pages} ص / ${est.words} كلمة)`}</span><strong>${baseGross} ج.م</strong></div>
+        ${!(manualVal !== '' && manualVal != null) ? `<div><span>الختم والتصديق</span><strong>${est.stampFeeEGP + est.notaryFeeEGP} ج.م</strong></div>` : ''}
+        ${tr ? `<div><span>تكلفة المترجم التقديرية</span><strong>${trCost} ج.م</strong></div>` : ''}
+      `;
+      return { est, grand, paid, rem, tr, trCost, discount };
+    }
+
+    async function submitPosOrder(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const calc = recalcPosTotal();
+      const name = document.getElementById('posName').value.trim() || 'عميل استقبال';
+      const phone = document.getElementById('posPhone').value.trim();
+      const clientType = document.getElementById('posClientType').value;
+      const source = document.getElementById('posSource').value;
+      const title = document.getElementById('posTitle').value.trim() || 'مستند ترجمة بالاستقبال';
+      const serviceType = document.getElementById('posService').value.trim() || 'ترجمة وثائق معتمدة';
+      const sourceLang = document.getElementById('posFrom').value.trim() || 'العربية';
+      const targetLang = document.getElementById('posTo').value.trim() || 'الإنجليزية';
+      const pages = Math.max(1, Number(document.getElementById('posPages').value || 1));
+      const urgency = document.getElementById('posUrgency').value;
+      const requiresStamp = document.getElementById('posStamp').checked;
+      const requiresNotary = document.getElementById('posNotary').checked;
+      const payMethod = document.getElementById('posPayMethod').value;
+      const notes = document.getElementById('posNotes').value.trim();
+
+      const canApplyDiscountNow = calc.discount === 0 || ES.canAdminAction(adminUser, 'canEditPrices');
+      const appliedDiscount = canApplyDiscountNow ? calc.discount : 0;
+      const finalOrderTotal = canApplyDiscountNow ? calc.grand : (calc.grand + calc.discount);
+
+      let clientId = document.getElementById('posClientSelect').value;
+      if (!clientId) {
+        const existing = phone ? (st.clients || []).find(c => c.phone === phone) : null;
+        if (existing) clientId = existing.studentId;
+        else {
+          clientId = ES.generateUniqueId('EV-CL');
+          st.clients.unshift({
+            id: 'CL-' + Date.now(), studentId: clientId, username: name, nationalId: '', phone, email: '',
+            governorate: 'القاهرة', city: '', clientType, companyName: clientType === 'شركة' ? name : '',
+            isVip: false, registeredDate: new Date().toISOString().slice(0, 10), profilePictureUri: '',
+            password: 'PREVIEW-ONLY', isBlocked: false, currentActivity: 'عميل مسجل بالاستقبال', notes: '', role: 'CLIENT'
+          });
+        }
+      }
+
+      let fileMeta = { id: '', name: '' };
+      const fileInp = document.getElementById('posFile');
+      if (fileInp?.files?.[0]) fileMeta = await ES.saveVaultFile(fileInp.files[0]);
+
+      const trackingCode = ES.generateOrderCode(st.orders);
+      const today = new Date().toISOString().slice(0, 10);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const order = {
+        id: 'ORD-' + Date.now(),
+        trackingCode,
+        source,
+        clientId,
+        clientName: name,
+        clientPhone: phone,
+        clientEmail: '',
+        clientType,
+        title,
+        serviceType,
+        sourceLang,
+        targetLang,
+        wordCount: calc.est.words,
+        pageCount: pages,
+        urgency,
+        requiresStamp,
+        requiresNotary,
+        stage: calc.tr ? 'TRANSLATING' : 'RECEIVED',
+        translatorId: calc.tr ? calc.tr.id : '',
+        translatorName: calc.tr ? calc.tr.name : 'غير مسند',
+        translatorCost: calc.trCost,
+        subtotal: calc.est.subtotalEGP,
+        stampFee: calc.est.stampFeeEGP + calc.est.notaryFeeEGP,
+        discount: appliedDiscount,
+        totalAmount: finalOrderTotal,
+        paidAmount: 0,
+        remainingAmount: finalOrderTotal,
+        paymentMethod: payMethod,
+        paymentStatus: 'UNPAID',
+        originalFileName: fileMeta.name,
+        originalFileId: fileMeta.id,
+        deliveredFileName: '',
+        deliveredFileId: '',
+        createdAt: today,
+        dueDate: calc.est.dueDate,
+        deliveredAt: '',
+        notes,
+        timeline: [{ at: `${today} ${nowTime}`, stage: calc.tr ? 'TRANSLATING' : 'RECEIVED', by: actorName(), note: `استقبال طلب جديد (${source})` }]
+      };
+      st.orders.unshift(order);
+      if (!canApplyDiscountNow && calc.discount > 0) {
+        ES.submitApprovalRequest(st, {
+          requester: actorName(),
+          requesterRole: adminUser?.roleTitle || 'موظف استقبال',
+          actionType: 'APPLY_MANUAL_DISCOUNT',
+          actionLabel: `طلب خصم ${calc.discount} ج.م على الطلب ${trackingCode}`,
+          targetId: order.id,
+          targetLabel: `${trackingCode} — ${name}`,
+          reason: `خصم مطلوب من الاستقبال أثناء تسجيل الطلب (${notes || 'بدون ملاحظة'})`,
+          payload: { orderId: order.id, discountAmount: calc.discount }
+        });
+      }
+      if (calc.paid > 0) {
+        ES.recordOrderPayment(st, order.id, calc.paid, payMethod, `دفعة استقبال للطلب ${trackingCode} — ${name}`, actorName());
+      }
+      ES.logAudit(st, actorName(), `إنشاء طلب مكتب جديد (${title})`, trackingCode);
+      ES.setState(st);
+      renderSidebar();
+
+      const waNum = ES.normalizePhone(phone);
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:2.4rem;">🧾</div>
+          <h3 style="font-weight:900;color:var(--navy-900);margin:6px 0;">تم تسجيل الطلب بنجاح!</h3>
+          <div style="background:var(--cyan-50);border:1px solid var(--cyan-100);border-radius:14px;padding:14px;margin:12px 0;">
+            <small style="color:var(--cyan-600);font-weight:800;">رقم التتبع الرسمي</small>
+            <div style="font-size:1.5rem;font-weight:900;color:var(--navy-900);" dir="ltr">${ES.esc(trackingCode)}</div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">الإجمالي: ${order.totalAmount} ج.م | المدفوع: ${order.paidAmount} ج.م | المتبقي: ${order.remainingAmount} ج.م</div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="ES.openPrintableInvoice(ES.getState().orders.find(o=>o.id==='${order.id}'))">🖨️ طباعة الإيصال الرسمي</button>
+            ${waNum ? `<a class="btn btn-green" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent(ES.generateOrderWhatsAppMessage(order, 'ar'))}">💬 إرسال الإيصال واتساب</a>` : ''}
+            <button type="button" class="btn btn-soft" onclick="closeModal();selectSection('WORKFLOW_BOARD');">فتح لوحة سير العمل</button>
+          </div>
+        </div>
+      `, false);
+      renderPanel();
+    }
+
+    /* ================= 3. WORKFLOW BOARD (KANBAN + TABLE) ================= */
+    function renderWorkflowBoard(st, box) {
+      const orders = (st.orders || []).filter(o => {
+        const okStg = workflowFilterStage === 'ALL' || o.stage === workflowFilterStage;
+        const q = workflowSearch.trim().toLowerCase();
+        const okQ = !q || o.trackingCode.toLowerCase().includes(q) || o.clientName.toLowerCase().includes(q) || o.title.toLowerCase().includes(q) || (o.translatorName || '').toLowerCase().includes(q);
+        return okStg && okQ;
+      });
+      const kanbanStages = ES.ORDER_STAGES.filter(s => s.key !== 'CANCELLED');
+
+      box.innerHTML = `
+        <div class="adm-card" style="padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
+              <input class="field-input" style="max-width:260px;margin:0;" placeholder="بحث بالكود أو العميل أو المستند..." value="${ES.esc(workflowSearch)}" oninput="workflowSearch=this.value;renderPanel();" />
+              <select class="field-input" style="width:auto;margin:0;" onchange="workflowFilterStage=this.value;renderPanel();">
+                <option value="ALL" ${workflowFilterStage === 'ALL' ? 'selected' : ''}>كل المراحل (${st.orders.length})</option>
+                ${ES.ORDER_STAGES.map(s => `<option value="${s.key}" ${workflowFilterStage === s.key ? 'selected' : ''}>${s.labelAr}</option>`).join('')}
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="chip ${workflowViewMode === 'KANBAN' ? 'active' : ''}" onclick="workflowViewMode='KANBAN';renderPanel();">🗂️ لوحة Kanban</button>
+              <button type="button" class="chip ${workflowViewMode === 'TABLE' ? 'active' : ''}" onclick="workflowViewMode='TABLE';renderPanel();">📋 جدول تفصيلي</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="exportOrdersCSV()">⬇ تصدير Excel</button>
+            </div>
+          </div>
+        </div>
+
+        ${workflowViewMode === 'KANBAN' ? `
+          <div class="kanban-board">
+            ${kanbanStages.map(col => {
+              const colOrders = orders.filter(o => o.stage === col.key);
+              return `
+                <div class="kanban-col">
+                  <div class="kanban-col-head">
+                    <span>${col.labelAr}</span>
+                    <span class="badge" style="background:${col.bg};color:${col.color};">${colOrders.length}</span>
+                  </div>
+                  ${colOrders.map(o => `
+                    <div class="kanban-card" onclick="openOrderCommandModal('${o.id}')">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <strong style="font-size:0.76rem;color:var(--cyan-600);" dir="ltr">${ES.esc(o.trackingCode)}</strong>
+                        ${o.urgency === 'urgent' ? '<span class="badge badge-danger">عاجل</span>' : (o.urgency === 'express' ? '<span class="badge badge-warn">سريع</span>' : '')}
+                      </div>
+                      <div style="font-weight:900;font-size:0.85rem;color:var(--navy-900);margin-bottom:3px;">${ES.esc(o.title)}</div>
+                      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">👤 ${ES.esc(o.clientName)} • ${ES.esc(o.sourceLang)} ← ${ES.esc(o.targetLang)}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;padding-top:6px;border-top:1px solid #f1f5f9;">
+                        <span>✍️ ${ES.esc(o.translatorName || 'غير مسند')}</span>
+                        <strong style="color:${o.remainingAmount > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${o.remainingAmount > 0 ? 'متبقي ' + o.remainingAmount : 'مدفوع ✓'}</strong>
+                      </div>
+                    </div>
+                  `).join('') || '<div style="text-align:center;color:#94a3b8;font-size:0.76rem;padding:24px 8px;">لا توجد طلبات</div>'}
+                </div>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="adm-card table-wrap">
+            <table>
+              <thead><tr><th>الكود</th><th>العميل</th><th>المستند والخدمة</th><th>اللغات</th><th>المترجم</th><th>الإجمالي / المتبقي</th><th>التسليم</th><th>المرحلة</th><th>إدارة</th></tr></thead>
+              <tbody>
+                ${orders.map(o => {
+                  const stg = ES.getStageMeta(o.stage);
+                  return `
+                    <tr>
+                      <td><strong dir="ltr">${ES.esc(o.trackingCode)}</strong><br><small style="color:var(--muted);">${ES.esc(o.source)}</small></td>
+                      <td><strong>${ES.esc(o.clientName)}</strong><br><small dir="ltr">${ES.esc(o.clientPhone)}</small></td>
+                      <td>${ES.esc(o.title)}<br><small style="color:var(--muted);">${ES.esc(o.serviceType)} • ${o.pageCount} ص</small></td>
+                      <td>${ES.esc(o.sourceLang)} ← ${ES.esc(o.targetLang)}</td>
+                      <td>${ES.esc(o.translatorName || '—')}</td>
+                      <td><strong>${o.totalAmount} ج.م</strong><br><small style="color:${o.remainingAmount > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${o.remainingAmount > 0 ? 'متبقي: ' + o.remainingAmount : 'مسدد بالكامل'}</small></td>
+                      <td>${ES.esc(o.dueDate)}</td>
+                      <td><span class="badge" style="background:${stg.bg};color:${stg.color};">${stg.labelAr}</span></td>
+                      <td>
+                        <button type="button" class="btn btn-primary btn-xs" onclick="openOrderCommandModal('${o.id}')">فتح</button>
+                      </td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">لا توجد طلبات مطابقة</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `}
+      `;
+    }
+
+    function openOrderCommandModal(orderId) {
+      const st = ES.getState();
+      const o = (st.orders || []).find(x => x.id === orderId);
+      if (!o) return;
+      const stg = ES.getStageMeta(o.stage);
+      const waNum = ES.normalizePhone(o.clientPhone);
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 style="font-weight:900;color:var(--navy-900);">${ES.esc(o.title)}</h3>
+              <span class="badge badge-info" dir="ltr">${ES.esc(o.trackingCode)}</span>
+              <span class="badge" style="background:${stg.bg};color:${stg.color};">${stg.labelAr}</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">👤 ${ES.esc(o.clientName)} (${ES.esc(o.clientPhone)}) • ${ES.esc(o.serviceType)} • ${ES.esc(o.sourceLang)} ← ${ES.esc(o.targetLang)} • ${o.pageCount} صفحة</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <label class="field-label">تحديث مرحلة التنفيذ</label>
+            <select class="field-input" style="margin-bottom:8px;" id="ocStage">
+              ${ES.ORDER_STAGES.map(s => `<option value="${s.key}" ${s.key === o.stage ? 'selected' : ''}>${s.labelAr} (${s.progress}%)</option>`).join('')}
+            </select>
+            <label class="field-label">تعيين / تغيير المترجم</label>
+            <select class="field-input" style="margin-bottom:8px;" id="ocTranslator">
+              <option value="">— غير مسند —</option>
+              ${(st.translators || []).map(t => `<option value="${ES.esc(t.id)}" ${t.id === o.translatorId ? 'selected' : ''}>${ES.esc(t.name)}</option>`).join('')}
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="saveOrderWorkflowChanges('${o.id}')">حفظ التغييرات وإشعار العميل ✓</button>
+          </div>
+
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="font-size:0.82rem;margin-bottom:8px;">
+              <div>الإجمالي: <strong>${o.totalAmount} ج.م</strong> • المدفوع: <strong style="color:var(--green-ink);">${o.paidAmount} ج.م</strong></div>
+              <div>المتبقي: <strong style="color:${o.remainingAmount > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${o.remainingAmount} ج.م</strong></div>
+            </div>
+            ${o.remainingAmount > 0 ? `
+              <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <input class="field-input" type="number" id="ocPayAmt" style="margin:0;flex:1;" value="${o.remainingAmount}" max="${o.remainingAmount}" min="1" />
+                <button type="button" class="btn btn-green btn-sm" onclick="quickCollectPayment('${o.id}')">تحصيل ✓</button>
+              </div>
+            ` : '<div class="badge badge-success" style="margin-bottom:8px;">الفاتورة مسددة بالكامل ✓</div>'}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              ${o.remainingAmount > 0 ? `<button type="button" class="btn btn-primary btn-xs" onclick="issueAndCopyPayLink('${o.id}')">⚡ إصدار ونسخ رابط الدفع</button>` : ''}
+              <button type="button" class="btn btn-soft btn-xs" onclick="ES.openPrintableInvoice(ES.getState().orders.find(x=>x.id==='${o.id}'))">🖨️ طباعة الفاتورة</button>
+              ${waNum ? `<a class="btn btn-green btn-xs" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent(ES.generateOrderWhatsAppMessage(o, 'ar', (ES.getState().paymentLinks||[]).find(l=>l.orderId===o.id && l.status==='ACTIVE') ? ES.getPaymentLinkUrl((ES.getState().paymentLinks||[]).find(l=>l.orderId===o.id && l.status==='ACTIVE')) : ''))}">💬 واتساب عربي</a>` : ''}
+              ${waNum ? `<a class="btn btn-outline btn-xs" target="_blank" href="https://wa.me/${waNum}?text=${encodeURIComponent(ES.generateOrderWhatsAppMessage(o, 'en'))}">💬 WhatsApp EN</a>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.82rem;">
+            <strong>📎 الملف الأصلي من العميل</strong>
+            <div style="color:var(--muted);margin:4px 0 8px;">${ES.esc(o.originalFileName || 'لا يوجد ملف مرفق')}</div>
+            ${o.originalFileId ? `<button type="button" class="btn btn-outline btn-xs" onclick="ES.downloadVaultFile('${o.originalFileId}','${ES.esc(o.originalFileName)}')">⬇ تحميل الملف الأصلي</button>` : ''}
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.82rem;">
+            <strong>✅ رفع النسخة المترجمة النهائية للعميل</strong>
+            <div style="color:var(--green-ink);margin:4px 0 6px;">${ES.esc(o.deliveredFileName || 'لم يُرفع ملف نهائي بعد')}</div>
+            <input type="file" onchange="uploadDeliveredFile('${o.id}', this)" style="font-size:0.75rem;width:100%;" />
+          </div>
+        </div>
+
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.8rem;margin-bottom:12px;">
+          <strong style="display:block;margin-bottom:6px;">🕒 سجل مراحل الطلب:</strong>
+          ${(o.timeline || []).map(t => `<div style="padding:4px 0;border-bottom:1px solid #e2e8f0;"><strong>${ES.esc(t.at)}</strong> · ${ES.esc(t.by)}: ${ES.esc(t.note)}</div>`).join('')}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button type="button" class="btn btn-danger btn-xs" onclick="deleteOrder('${o.id}')">حذف الطلب نهائياً</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">إغلاق</button>
+        </div>
+      `, true);
+    }
+
+    function saveOrderWorkflowChanges(orderId) {
+      const st = ES.getState();
+      const o = (st.orders || []).find(x => x.id === orderId);
+      if (!o) return;
+      const newStage = document.getElementById('ocStage').value;
+      const newTrId = document.getElementById('ocTranslator').value;
+      const tr = (st.translators || []).find(t => t.id === newTrId);
+      const today = new Date().toISOString().slice(0, 10);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+
+      if (tr) {
+        o.translatorId = tr.id;
+        o.translatorName = tr.name;
+        if (!o.translatorCost) o.translatorCost = Number(tr.ratePerPage || 0) * Number(o.pageCount || 1);
+      }
+      if (o.stage !== newStage) {
+        o.stage = newStage;
+        if (newStage === 'DELIVERED') o.deliveredAt = today;
+        const stg = ES.getStageMeta(newStage);
+        o.timeline = o.timeline || [];
+        o.timeline.push({ at: `${today} ${nowTime}`, stage: newStage, by: actorName(), note: `تحديث المرحلة إلى: ${stg.labelAr}` });
+        st.notifications.unshift({
+          id: 'nf_' + Date.now(),
+          title: `تحديث الطلب ${o.trackingCode}`,
+          content: `تم تحديث حالة مستند "${o.title}" إلى مرحلة (${stg.labelAr}).`,
+          priority: 'INFO',
+          targetClientId: o.clientId,
+          imageUrl: '',
+          timestamp: Date.now()
+        });
+        ES.logAudit(st, actorName(), `تغيير مرحلة الطلب إلى ${stg.labelAr}`, o.trackingCode);
+      }
+      ES.setState(st);
+      renderSidebar();
+      renderPanel();
+      openOrderCommandModal(orderId);
+      toast('تم حفظ تحديثات الطلب ومزامنتها ✓');
+    }
+
+    function quickCollectPayment(orderId) {
+      const amt = Number(document.getElementById('ocPayAmt')?.value || 0);
+      if (amt <= 0) return toast('أدخل مبلغاً صحيحاً');
+      const st = ES.getState();
+      ES.recordOrderPayment(st, orderId, amt, 'نقدي بالمكتب', '', actorName());
+      ES.setState(st);
+      renderPanel();
+      openOrderCommandModal(orderId);
+      toast(`تم تحصيل ${amt} ج.م وترحيلها للخزينة ✓`);
+    }
+
+    async function uploadDeliveredFile(orderId, input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const meta = await ES.saveVaultFile(file);
+      const st = ES.getState();
+      const o = (st.orders || []).find(x => x.id === orderId);
+      if (!o) return;
+      o.deliveredFileId = meta.id;
+      o.deliveredFileName = meta.name;
+      if (o.stage !== 'DELIVERED') o.stage = 'READY';
+      o.timeline = o.timeline || [];
+      o.timeline.push({ at: new Date().toISOString().slice(0, 10) + ' ' + new Date().toTimeString().slice(0, 5), stage: o.stage, by: actorName(), note: `تم رفع النسخة المترجمة النهائية (${meta.name})` });
+      ES.logAudit(st, actorName(), 'رفع النسخة المترجمة النهائية', o.trackingCode);
+      ES.setState(st);
+      renderPanel();
+      openOrderCommandModal(orderId);
+      toast('تم رفع الملف النهائي وأصبح متاحاً للعميل فوراً ✓');
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm('تأكيد حذف هذا الطلب نهائياً؟')) return;
+      const st = ES.getState();
+      st.orders = (st.orders || []).filter(o => o.id !== orderId);
+      ES.logAudit(st, actorName(), 'حذف طلب ترجمة', orderId);
+      ES.setState(st);
+      closeModal();
+      renderSidebar();
+      renderPanel();
+      toast('تم حذف الطلب');
+    }
+
+    /* ================= 4. QUOTES QUEUE ================= */
+    function renderQuotesPanel(st, box) {
+      const quotes = st.quotes || [];
+      box.innerHTML = `
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="font-weight:900;">طلبات عروض السعر الواردة (${quotes.length})</h3>
+            <span class="badge badge-info">تحويل لطلب فعلي بضغطة واحدة</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>العميل</th><th>الخدمة واللغات</th><th>الحجم</th><th>السعر التقديري</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${quotes.map(q => {
+                  const wa = ES.normalizePhone(q.phone);
+                  return `
+                    <tr>
+                      <td><strong>${ES.esc(q.name)}</strong><br><small dir="ltr">${ES.esc(q.phone)}</small></td>
+                      <td>${ES.esc(q.service)}<br><small style="color:var(--muted);">${ES.esc(q.fromLanguage)} ← ${ES.esc(q.toLanguage)}</small></td>
+                      <td>${q.pages || Math.ceil((q.words || 250) / 250)} ص (${q.words} كلمة)</td>
+                      <td><strong>${Number(q.estimatedPrice || 0).toLocaleString('ar-EG')} ج.م</strong></td>
+                      <td><span class="badge ${q.status === 'تم التحويل لطلب' ? 'badge-success' : 'badge-warn'}">${ES.esc(q.status)}</span></td>
+                      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${q.status !== 'تم التحويل لطلب' ? `<button type="button" class="btn btn-primary btn-xs" onclick="convertQuoteToOrder('${q.id}')">تحويل لطلب فعلي ✓</button>` : ''}
+                        ${wa ? `<a class="btn btn-green btn-xs" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(`مرحباً ${q.name}، بخصوص طلب عرض السعر في EVEREST (${q.service}) بتقدير ${q.estimatedPrice} ج.م...`)}">واتساب</a>` : ''}
+                        <button type="button" class="btn btn-danger btn-xs" onclick="deleteQuote('${q.id}')">حذف</button>
+                      </td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">لا توجد طلبات تسعير حالياً</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function convertQuoteToOrder(quoteId) {
+      const st = ES.getState();
+      const q = (st.quotes || []).find(x => x.id === quoteId);
+      if (!q) return;
+      const trackingCode = ES.generateOrderCode(st.orders);
+      const today = new Date().toISOString().slice(0, 10);
+      const est = ES.calculateEstimate({ unitMode: 'words', words: q.words || 500, serviceType: q.service, sourceLang: q.fromLanguage, targetLang: q.toLanguage, urgency: q.urgency || 'standard', requiresStamp: !!q.requiresStamp }, st);
+      st.orders.unshift({
+        id: 'ORD-' + Date.now(), trackingCode, source: 'تحويل عرض سعر', clientId: 'QUOTE',
+        clientName: q.name, clientPhone: q.phone, clientEmail: q.email || '', clientType: 'فرد',
+        title: `${q.service} (${q.fromLanguage} → ${q.toLanguage})`, serviceType: q.service,
+        sourceLang: q.fromLanguage, targetLang: q.toLanguage, wordCount: q.words || 500,
+        pageCount: q.pages || 2, urgency: q.urgency || 'standard', requiresStamp: !!q.requiresStamp, requiresNotary: false,
+        stage: 'RECEIVED', translatorId: '', translatorName: 'غير مسند', translatorCost: 0,
+        subtotal: q.estimatedPrice || est.totalEGP, stampFee: 0, discount: 0,
+        totalAmount: q.estimatedPrice || est.totalEGP, paidAmount: 0, remainingAmount: q.estimatedPrice || est.totalEGP,
+        paymentMethod: 'عند التأكيد', paymentStatus: 'UNPAID', originalFileName: '', originalFileId: '',
+        deliveredFileName: '', deliveredFileId: '', createdAt: today, dueDate: est.dueDate, deliveredAt: '',
+        notes: q.notes || '', timeline: [{ at: today + ' ' + new Date().toTimeString().slice(0, 5), stage: 'RECEIVED', by: actorName(), note: `تم تحويل عرض السعر ${q.id} إلى طلب فعلي` }]
+      });
+      q.status = 'تم التحويل لطلب';
+      ES.logAudit(st, actorName(), 'تحويل عرض سعر إلى طلب فعلي', trackingCode);
+      ES.setState(st);
+      renderSidebar();
+      renderPanel();
+      toast(`تم تحويل عرض السعر إلى طلب برقم تتبع ${trackingCode} ✓`);
+    }
+
+    function deleteQuote(id) {
+      const st = ES.getState();
+      st.quotes = (st.quotes || []).filter(q => q.id !== id);
+      ES.setState(st); renderSidebar(); renderPanel();
+    }
+
+    /* ================= 5. CLIENTS CRM ================= */
+    function renderClientsCrm(st, box) {
+      const orders = st.orders || [];
+      const enriched = (st.clients || []).map(c => {
+        const myOrd = orders.filter(o => o.clientId === c.studentId || o.clientPhone === c.phone);
+        const spent = myOrd.reduce((s, o) => s + Number(o.paidAmount || 0), 0);
+        const due = myOrd.reduce((s, o) => s + Number(o.remainingAmount || 0), 0);
+        return { ...c, orderCount: myOrd.length, spent, due };
+      }).filter(c => {
+        if (crmFilter === 'VIP') return c.isVip;
+        if (crmFilter === 'DUE') return c.due > 0;
+        if (crmFilter === 'فرد' || crmFilter === 'شركة') return (c.clientType || 'فرد') === crmFilter;
+        return true;
+      });
+
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="addNewClient(event)">
+          <h3 style="font-weight:900;margin-bottom:12px;">+ إضافة عميل جديد (فرد أو شركة B2B)</h3>
+          <div class="grid-3">
+            <input class="field-input" id="ncName" required placeholder="اسم العميل أو الشركة *" />
+            <input class="field-input" id="ncPhone" required placeholder="رقم الهاتف / واتساب *" />
+            <select class="field-input" id="ncType"><option value="فرد">عميل فرد</option><option value="شركة">شركة / مكتب B2B</option></select>
+            <input class="field-input" id="ncEmail" placeholder="البريد الإلكتروني" />
+            <input class="field-input" id="ncNotes" placeholder="ملاحظات وتفضيلات العميل" />
+            <button type="submit" class="btn btn-primary" style="height:44px;">حفظ العميل +</button>
+          </div>
+        </form>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${[['ALL', 'الكل'], ['فرد', 'أفراد'], ['شركة', 'شركات B2B'], ['VIP', 'عملاء VIP'], ['DUE', 'عليهم متبقي']].map(([k, lbl]) => `
+                <button type="button" class="chip ${crmFilter === k ? 'active' : ''}" onclick="crmFilter='${k}';renderPanel();">${lbl}</button>
+              `).join('')}
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportClientsCSV()">⬇ تصدير العملاء Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>العميل والكود</th><th>النوع</th><th>الهاتف</th><th>الطلبات</th><th>المدفوع</th><th>المتبقي</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${enriched.map(c => `
+                  <tr>
+                    <td>
+                      <strong>${ES.esc(c.username)}</strong> ${c.isVip ? '<span class="badge badge-gold">VIP</span>' : ''}
+                      <br><small style="color:var(--muted);">${ES.esc(c.studentId)} ${c.notes ? '• ' + ES.esc(c.notes) : ''}</small>
+                    </td>
+                    <td><span class="badge ${c.clientType === 'شركة' ? 'badge-info' : 'badge-neutral'}">${ES.esc(c.clientType || 'فرد')}</span></td>
+                    <td dir="ltr">${ES.esc(c.phone)}</td>
+                    <td><strong>${c.orderCount}</strong></td>
+                    <td style="color:var(--green-ink);font-weight:800;">${c.spent.toLocaleString('ar-EG')} ج.م</td>
+                    <td style="color:${c.due > 0 ? 'var(--amber-ink)' : 'var(--muted)'};font-weight:800;">${c.due.toLocaleString('ar-EG')} ج.م</td>
+                    <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-xs" onclick="toggleClientFlag('${c.studentId}','isVip')">${c.isVip ? 'إزالة VIP' : '★ VIP'}</button>
+                      <button type="button" class="btn btn-amber btn-xs" onclick="toggleClientFlag('${c.studentId}','isBlocked')">${c.isBlocked ? 'فك حظر' : 'حظر'}</button>
+                      <button type="button" class="btn btn-danger btn-xs" onclick="deleteClient('${c.studentId}')">حذف</button>
+                    </td>
+                  </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">لا يوجد عملاء مطابقون</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addNewClient(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const name = document.getElementById('ncName').value.trim();
+      const type = document.getElementById('ncType').value;
+      st.clients.unshift({
+        id: 'CL-' + Date.now(), studentId: ES.generateUniqueId('EV-CL'), username: name, nationalId: '',
+        phone: document.getElementById('ncPhone').value.trim(), email: document.getElementById('ncEmail').value.trim(),
+        governorate: 'القاهرة', city: '', clientType: type, companyName: type === 'شركة' ? name : '',
+        isVip: type === 'شركة', registeredDate: new Date().toISOString().slice(0, 10), profilePictureUri: '',
+        password: 'PREVIEW-ONLY', isBlocked: false, currentActivity: 'مضاف من الإدارة',
+        notes: document.getElementById('ncNotes').value.trim(), role: 'CLIENT'
+      });
+      ES.logAudit(st, actorName(), 'إضافة عميل جديد', name);
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة العميل لقاعدة البيانات ✓');
+    }
+    function toggleClientFlag(sid, field) {
+      const st = ES.getState();
+      st.clients = st.clients.map(c => c.studentId === sid ? { ...c, [field]: !c[field] } : c);
+      ES.setState(st); renderPanel();
+    }
+    function deleteClient(sid) {
+      if (!confirm('حذف العميل نهائياً؟')) return;
+      const st = ES.getState();
+      st.clients = st.clients.filter(c => c.studentId !== sid);
+      ES.setState(st); renderPanel();
+    }
+
+    /* ================= 6. TRANSLATORS & STAFF ================= */
+    function renderTranslatorsPanel(st, box) {
+      const orders = st.orders || [];
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="addTranslator(event)">
+          <h3 style="font-weight:900;margin-bottom:12px;">+ إضافة مترجم أو موظف جديد</h3>
+          <div class="grid-3">
+            <input class="field-input" id="trName" required placeholder="الاسم الكامل *" />
+            <input class="field-input" id="trTitle" required placeholder="المسمى الوظيفي *" />
+            <input class="field-input" id="trLangs" required placeholder="اللغات (مثال: العربية، الإنجليزية، الألمانية)" />
+            <input class="field-input" type="number" id="trRate" placeholder="أجر الصفحة (ج.م)" value="120" />
+            <input class="field-input" id="trPhone" placeholder="رقم الهاتف / واتساب" />
+            <button type="submit" class="btn btn-primary" style="height:44px;">إضافة للفريق +</button>
+          </div>
+          <input class="field-input" id="trBio" placeholder="نبذة عن التخصص والخبرة..." />
+        </form>
+
+        <div class="adm-card table-wrap">
+          <table>
+            <thead><tr><th>المترجم / الكود</th><th>اللغات</th><th>أجر الصفحة</th><th>مهام نشطة</th><th>مستحقات متبقية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>
+              ${(st.translators || []).map(t => {
+                const trOrders = orders.filter(o => o.translatorId === t.id && o.stage !== 'CANCELLED');
+                const activeLoad = trOrders.filter(o => o.stage !== 'DELIVERED').length;
+                const totalEarned = trOrders.reduce((s, o) => s + Number(o.translatorCost || 0), 0);
+                const paidOut = Number(t.paidPayouts || 0);
+                const dueFee = Math.max(0, totalEarned - paidOut);
+                return `
+                  <tr>
+                    <td><strong>${ES.esc(t.name)}</strong> <span class="badge badge-neutral">${ES.esc(t.trainerId)}</span><br><small style="color:var(--muted);">${ES.esc(t.title)}</small></td>
+                    <td>${(t.languages || []).map(l => `<span class="badge badge-info" style="margin:1px;">${ES.esc(l)}</span>`).join('')}</td>
+                    <td class="nowrap"><strong>${t.ratePerPage || 0} ج.م</strong></td>
+                    <td><span class="badge ${activeLoad > 2 ? 'badge-warn' : 'badge-neutral'}">${activeLoad} مشروع</span></td>
+                    <td class="nowrap"><strong style="color:${dueFee > 0 ? 'var(--amber-ink)' : 'var(--green-ink)'};">${dueFee.toLocaleString('ar-EG')} ج.م</strong><br><small style="color:var(--muted);">إجمالي: ${totalEarned.toLocaleString('ar-EG')}</small></td>
+                    <td>
+                      <select style="padding:5px;border-radius:8px;border:1px solid var(--border);font-family:inherit;" onchange="updateTranslatorAvailability('${t.id}', this.value)">
+                        <option ${t.availability === 'متاح' ? 'selected' : ''}>متاح</option>
+                        <option ${t.availability === 'مشغول' ? 'selected' : ''}>مشغول</option>
+                        <option ${t.availability === 'إجازة' ? 'selected' : ''}>إجازة</option>
+                      </select>
+                    </td>
+                    <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                      ${dueFee > 0 ? `<button type="button" class="btn btn-green btn-xs" onclick="settleTranslatorDue('${t.id}', ${dueFee})">💸 صرف ${dueFee}</button>` : ''}
+                      <button type="button" class="btn btn-danger btn-xs" onclick="deleteTranslator('${t.id}')">حذف</button>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function addTranslator(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const name = document.getElementById('trName').value.trim();
+      st.translators.push({
+        id: 'tr_' + Date.now(), trainerId: ES.generateUniqueId('TR'), name, nameEn: name,
+        title: document.getElementById('trTitle').value.trim(), titleEn: document.getElementById('trTitle').value.trim(),
+        roleType: 'مترجم معتمد',
+        languages: document.getElementById('trLangs').value.split(/[،,]/).map(x => x.trim()).filter(Boolean),
+        specializations: ['ترجمة متخصصة ومراجعة'], ratePerPage: Number(document.getElementById('trRate').value || 100),
+        availability: 'متاح', rating: 5.0, completedCount: 0, phone: document.getElementById('trPhone').value.trim(),
+        email: '', bio: document.getElementById('trBio').value.trim(), imageUrl: 'assets/everest-logo-icon.png',
+        isVisible: true, isBanned: false
+      });
+      ES.logAudit(st, actorName(), 'إضافة مترجم جديد', name);
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة المترجم للفريق ✓');
+    }
+    function updateTranslatorAvailability(id, val) {
+      const st = ES.getState();
+      st.translators = st.translators.map(t => t.id === id ? { ...t, availability: val } : t);
+      ES.setState(st); toast('تم تحديث حالة المترجم ✓');
+    }
+    function deleteTranslator(id) {
+      if (!confirm('حذف العضو من الفريق؟')) return;
+      const st = ES.getState();
+      st.translators = st.translators.filter(t => t.id !== id);
+      ES.setState(st); renderPanel();
+    }
+
+    /* ================= 7. FINANCE & TREASURY ================= */
+    function renderFinancePanel(st, box) {
+      const txs = st.transactions || [];
+      const totalInc = txs.filter(t => t.type === 'INCOME').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExp = txs.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = totalInc - totalExp;
+      const receivables = (st.orders || []).filter(o => o.stage !== 'CANCELLED').reduce((s, o) => s + Number(o.remainingAmount || 0), 0);
+      const filtered = txs.filter(t => financeFilterType === 'ALL' || t.type === financeFilterType);
+
+      box.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong style="color:var(--green-ink);">${totalInc.toLocaleString('ar-EG')} ج.م</strong><span>إجمالي الإيرادات (الخزينة)</span></div>
+          <div class="kpi-box"><strong style="color:var(--red-ink);">${totalExp.toLocaleString('ar-EG')} ج.م</strong><span>إجمالي المصروفات والمستحقات</span></div>
+          <div class="kpi-box"><strong style="color:var(--navy-900);">${net.toLocaleString('ar-EG')} ج.م</strong><span>صافي الربح النقدي</span></div>
+          <div class="kpi-box"><strong style="color:var(--amber-ink);">${receivables.toLocaleString('ar-EG')} ج.م</strong><span>مستحقات متبقية لدى العملاء</span></div>
+        </div>
+
+        <form class="adm-card" onsubmit="addLedgerEntry(event)">
+          <h3 style="font-weight:900;margin-bottom:12px;">+ تسجيل حركة مالية جديدة (مصروفات المكان / مستحقات مترجمين / إيراد)</h3>
+          <div class="grid-3">
+            <select class="field-input" id="txType">
+              <option value="EXPENSE">🔻 مصروفات / صرف مستحقات</option>
+              <option value="INCOME">🔺 إيراد إضافي</option>
+            </select>
+            <select class="field-input" id="txCat">
+              ${ES.EXPENSE_CATEGORIES.map(c => `<option value="${ES.esc(c)}">${ES.esc(c)}</option>`).join('')}
+              <option value="تحصيل طلب ترجمة">تحصيل طلب ترجمة</option>
+            </select>
+            <input class="field-input" type="number" min="1" id="txAmt" required placeholder="المبلغ (ج.م) *" />
+            <input class="field-input" id="txDesc" required placeholder="البيان والتفاصيل *" />
+            <select class="field-input" id="txMethod"><option>نقدي بالمكتب</option><option>إنستاباي</option><option>فودافون كاش</option><option>تحويل بنكي</option></select>
+            <button type="submit" class="btn btn-primary" style="height:44px;">تسجيل في الخزينة ✓</button>
+          </div>
+        </form>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="chip ${financeFilterType === 'ALL' ? 'active' : ''}" onclick="financeFilterType='ALL';renderPanel();">كل الحركات (${txs.length})</button>
+              <button type="button" class="chip ${financeFilterType === 'INCOME' ? 'active' : ''}" onclick="financeFilterType='INCOME';renderPanel();">إيرادات</button>
+              <button type="button" class="chip ${financeFilterType === 'EXPENSE' ? 'active' : ''}" onclick="financeFilterType='EXPENSE';renderPanel();">مصروفات</button>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportFinanceCSV()">⬇ تصدير كشف الخزينة Excel</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التاريخ</th><th>النوع</th><th>البند</th><th>البيان</th><th>الوسيلة</th><th>المبلغ</th><th>حذف</th></tr></thead>
+              <tbody>
+                ${filtered.map(t => `
+                  <tr>
+                    <td class="nowrap" dir="ltr">${ES.esc(t.date)}</td>
+                    <td class="nowrap"><span class="badge ${t.type === 'INCOME' ? 'badge-success' : 'badge-danger'}">${t.type === 'INCOME' ? 'إيراد +' : 'مصروف -'}</span></td>
+                    <td>${ES.esc(t.category)}</td>
+                    <td>${ES.esc(t.description)} ${t.orderCode ? `<span class="badge badge-neutral" dir="ltr">${ES.esc(t.orderCode)}</span>` : ''}</td>
+                    <td class="nowrap">${ES.esc(t.method)}</td>
+                    <td class="nowrap"><strong style="color:${t.type === 'INCOME' ? 'var(--green-ink)' : 'var(--red-ink)'};">${t.type === 'INCOME' ? '+' : '-'}${Number(t.amount).toLocaleString('ar-EG')} ج.م</strong></td>
+                    <td><button type="button" class="btn btn-danger btn-xs" onclick="deleteLedgerEntry('${t.id}')">حذف</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addLedgerEntry(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const type = document.getElementById('txType').value;
+      const amt = Number(document.getElementById('txAmt').value || 0);
+      const desc = document.getElementById('txDesc').value.trim();
+      st.transactions.unshift({
+        id: 'TX-' + Date.now(), type, category: document.getElementById('txCat').value,
+        orderCode: '', description: desc, amount: amt, method: document.getElementById('txMethod').value,
+        date: new Date().toISOString().slice(0, 10), by: actorName()
+      });
+      ES.logAudit(st, actorName(), `تسجيل ${type === 'INCOME' ? 'إيراد' : 'مصروف'} بقيمة ${amt} ج.م`, desc);
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تم ترحيل الحركة المالية للخزينة ✓');
+    }
+    function deleteLedgerEntry(id) {
+      const st = ES.getState();
+      st.transactions = st.transactions.filter(t => t.id !== id);
+      ES.setState(st); renderPanel();
+    }
+
+    /* ================= 8. ONLINE PAYMENTS & METHODS ================= */
+    function renderPaymentsPanel(st, box) {
+      box.innerHTML = `
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:12px;">تحويلات العملاء بانتظار الاعتماد (${(st.paymentRequests || []).length})</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الطلب / العميل</th><th>الوسيلة والمرجع</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody>
+                ${(st.paymentRequests || []).map(p => `
+                  <tr>
+                    <td><strong>${ES.esc(p.username)}</strong> ${p.orderCode ? `<span class="badge badge-info" dir="ltr">${ES.esc(p.orderCode)}</span>` : ''}<br><small>${ES.esc(p.serviceTitle)}</small></td>
+                    <td>${ES.esc(p.method || '')}<br><small dir="ltr">${ES.esc(p.transferNumber)}</small></td>
+                    <td><strong>${Number(p.amount).toLocaleString('ar-EG')} ج.م</strong></td>
+                    <td>${ES.esc(p.timestamp)}</td>
+                    <td><span class="badge ${p.status === 'APPROVED' ? 'badge-success' : (p.status === 'REJECTED' ? 'badge-danger' : 'badge-warn')}">${p.status === 'APPROVED' ? 'معتمد ✓' : (p.status === 'REJECTED' ? 'مرفوض' : 'قيد المراجعة')}</span></td>
+                    <td>
+                      ${p.status === 'PENDING' ? `
+                        <button type="button" class="btn btn-green btn-xs" onclick="approvePaymentReq('${p.id}')">اعتماد وترحيل للخزينة</button>
+                        <button type="button" class="btn btn-danger btn-xs" onclick="rejectPaymentReq('${p.id}')">رفض</button>
+                      ` : '—'}
+                    </td>
+                  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">لا توجد تحويلات حالياً</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="adm-card" onsubmit="addPayMethod(event)">
+          <h3 style="font-weight:900;margin-bottom:10px;">+ إضافة وسيلة دفع جديدة</h3>
+          <div class="grid-2">
+            <input class="field-input" id="pmName" required placeholder="اسم الوسيلة (InstaPay / Vodafone Cash / Bank)" />
+            <input class="field-input" id="pmNum" placeholder="رقم الحساب / المحفظة" />
+            <input class="field-input" id="pmInst" placeholder="تعليمات للعميل" />
+            <button type="submit" class="btn btn-primary" style="height:44px;">إضافة الوسيلة +</button>
+          </div>
+        </form>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:10px;">وسائل الدفع المفعلة</h3>
+          ${(st.paymentMethods || []).map(m => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;gap:8px;flex-wrap:wrap;">
+              <div><strong>${ES.esc(m.name)}</strong> <span class="badge ${m.isEnabled ? 'badge-success' : 'badge-neutral'}">${m.isEnabled ? 'مفعلة' : 'معطلة'}</span><div style="font-size:0.78rem;color:var(--muted);">${ES.esc(m.number)} • ${ES.esc(m.instructions)}</div></div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-soft btn-xs" onclick="togglePayMethod('${m.id}')">${m.isEnabled ? 'تعطيل' : 'تفعيل'}</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="deletePayMethod('${m.id}')">حذف</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function approvePaymentReq(id) {
+      const st = ES.getState();
+      const req = (st.paymentRequests || []).find(p => p.id === id);
+      if (!req) return;
+      req.status = 'APPROVED';
+      if (req.orderId || req.orderCode) {
+        ES.recordOrderPayment(st, req.orderId || req.orderCode, req.amount, req.method || 'تحويل أونلاين', `اعتماد تحويل أونلاين (${req.transferNumber})`, actorName());
+      } else {
+        st.transactions.unshift({ id: 'TX-' + Date.now(), type: 'INCOME', category: 'تحصيل طلب ترجمة', orderCode: '', description: `تحويل ${req.username}`, amount: req.amount, method: req.method || 'تحويل', date: new Date().toISOString().slice(0, 10), by: actorName() });
+      }
+      ES.setState(st); renderSidebar(); renderPanel();
+      toast('تم اعتماد التحويل وتحديث رصيد الطلب والخزينة تلقائياً ✓');
+    }
+    function rejectPaymentReq(id) {
+      const st = ES.getState();
+      st.paymentRequests = st.paymentRequests.map(p => p.id === id ? { ...p, status: 'REJECTED' } : p);
+      ES.setState(st); renderSidebar(); renderPanel();
+    }
+    function addPayMethod(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.paymentMethods.push({ id: 'pm_' + Date.now(), name: pmName.value.trim(), number: pmNum.value.trim(), link: '', instructions: pmInst.value.trim(), isEnabled: true });
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة وسيلة الدفع ✓');
+    }
+    function togglePayMethod(id) {
+      const st = ES.getState();
+      st.paymentMethods = st.paymentMethods.map(m => m.id === id ? { ...m, isEnabled: !m.isEnabled } : m);
+      ES.setState(st); renderPanel();
+    }
+    function deletePayMethod(id) {
+      const st = ES.getState();
+      st.paymentMethods = st.paymentMethods.filter(m => m.id !== id);
+      ES.setState(st); renderPanel();
+    }
+
+    /* ================= 9. SERVICES & DYNAMIC PRICING ================= */
+    function renderServicesPricingPanel(st, box) {
+      const cfg = st.pricingConfig;
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="savePricingConfig(event)">
+          <h3 style="font-weight:900;margin-bottom:6px;">⚙️ لائحة التسعير الذكي (تحدّث حاسبة الموقع والاستقبال تلقائياً)</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">أي تعديل هنا ينعكس فوراً على الحاسبة الفورية للعملاء وعلى شاشة كاشير المكتب.</p>
+          <div class="grid-3">
+            <div><label class="field-label">السعر الأساسي لكل 100 كلمة (ج.م)</label><input class="field-input" type="number" id="pcBase" value="${cfg.basePer100Words}" /></div>
+            <div><label class="field-label">عدد كلمات الصفحة القياسية</label><input class="field-input" type="number" id="pcWpp" value="${cfg.wordsPerPage}" /></div>
+            <div><label class="field-label">الحد الأدنى لأي طلب (ج.م)</label><input class="field-input" type="number" id="pcMin" value="${cfg.minOrderPrice}" /></div>
+            <div><label class="field-label">رسوم الختم المعتمد (ج.م)</label><input class="field-input" type="number" id="pcStamp" value="${cfg.stampFee}" /></div>
+            <div><label class="field-label">رسوم تجهيز التصديق (ج.م)</label><input class="field-input" type="number" id="pcNotary" value="${cfg.notaryFee}" /></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:12px;"><button type="submit" class="btn btn-primary" style="width:100%;">حفظ لائحة التسعير ✓</button></div>
+          </div>
+        </form>
+
+        <form class="adm-card" onsubmit="addServiceItem(event)">
+          <h3 style="font-weight:900;margin-bottom:12px;">+ إضافة خدمة ترجمة جديدة للكتالوج</h3>
+          <div class="grid-3">
+            <input class="field-input" id="nsTitle" required placeholder="اسم الخدمة بالعربي *" />
+            <input class="field-input" id="nsTitleEn" placeholder="Service Title (EN)" />
+            <input class="field-input" id="nsCat" required value="ترجمة وثائق معتمدة" placeholder="التصنيف *" />
+            <input class="field-input" type="number" id="nsPrice" value="300" placeholder="السعر (ج.م)" />
+            <input class="field-input" id="nsTurn" value="24 – 48 ساعة" placeholder="مدة التنفيذ" />
+            <select class="field-input" id="nsImg">
+              <option value="assets/service-embassy.jpg">صورة وثائق وسفارات</option>
+              <option value="assets/service-legal.jpg">صورة عقود قانونية</option>
+              <option value="assets/service-medical.jpg">صورة تقارير طبية</option>
+              <option value="assets/service-tech.jpg">صورة توطين وتقنية</option>
+              <option value="assets/service-finance.jpg">صورة تقارير مالية</option>
+              <option value="assets/service-interpreting.jpg">صورة مؤتمرات وفورية</option>
+            </select>
+          </div>
+          <textarea class="field-input" id="nsDesc" rows="2" required placeholder="وصف مختصر للخدمة *"></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">نشر الخدمة في الموقع +</button>
+        </form>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:10px;">الخدمات المعروضة حالياً (${(st.services || []).length})</h3>
+          ${(st.services || []).map(s => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;gap:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${ES.esc(s.imageUrl)}" style="width:64px;height:44px;border-radius:8px;object-fit:cover;" />
+                <div><strong>${ES.esc(s.title)}</strong><div style="font-size:0.78rem;color:var(--muted);">${ES.esc(s.category)} • ${s.price} ج.م • ${ES.esc(s.turnaroundAr)}</div></div>
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" onclick="deleteServiceItem('${s.id}')">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function savePricingConfig(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.pricingConfig.basePer100Words = Number(document.getElementById('pcBase').value || 95);
+      st.pricingConfig.wordsPerPage = Number(document.getElementById('pcWpp').value || 250);
+      st.pricingConfig.minOrderPrice = Number(document.getElementById('pcMin').value || 250);
+      st.pricingConfig.stampFee = Number(document.getElementById('pcStamp').value || 150);
+      st.pricingConfig.notaryFee = Number(document.getElementById('pcNotary').value || 250);
+      ES.logAudit(st, actorName(), 'تحديث لائحة التسعير الذكي', `${st.pricingConfig.basePer100Words} ج.م / 100 كلمة`);
+      ES.setState(st);
+      toast('تم تحديث الأسعار ومزامنتها مع الموقع فوراً ✓');
+    }
+    function addServiceItem(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.services.unshift({
+        id: 'srv_' + Date.now(), title: nsTitle.value.trim(), titleEn: nsTitleEn.value.trim() || nsTitle.value.trim(),
+        category: nsCat.value.trim(), description: nsDesc.value.trim(), descriptionEn: nsDesc.value.trim(),
+        detailedSummary: nsDesc.value.trim(), detailedSummaryEn: nsDesc.value.trim(),
+        topics: ['مراجعة لغوية مزدوجة', 'تنسيق احترافي', 'التزام بالموعد'], topicsEn: ['Dual QA', 'Clean formatting', 'On-time'],
+        leadTranslator: 'فريق EVEREST', imageUrl: nsImg.value, turnaroundAr: nsTurn.value.trim(), turnaroundEn: nsTurn.value.trim(),
+        price: Number(nsPrice.value || 250), unitAr: 'للصفحة', unitEn: 'per page', discountPercentage: 0, isFeatured: true, isStampIncluded: true
+      });
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة الخدمة للموقع ✓');
+    }
+    function deleteServiceItem(id) {
+      const st = ES.getState();
+      st.services = st.services.filter(s => s.id !== id);
+      ES.setState(st); renderPanel();
+    }
+
+    /* ================= 10. CONTENT CMS ================= */
+    function renderContentCmsPanel(st, box) {
+      const info = st.companyInfo;
+      box.innerHTML = `
+        <div class="chips-row">
+          ${[['COMPANY', '🏢 بيانات المقر والهوية'], ['STATS', '📈 أرقام الرئيسية'], ['PROJECTS', '💼 نماذج المشروعات'], ['TESTIMONIALS', '⭐ آراء العملاء'], ['FAQS', '❓ الأسئلة الشائعة']].map(([k, lbl]) => `
+            <button type="button" class="chip ${cmsTab === k ? 'active' : ''}" onclick="cmsTab='${k}';renderPanel();">${lbl}</button>
+          `).join('')}
+        </div>
+        ${cmsTab === 'COMPANY' ? `
+          <form class="adm-card" onsubmit="saveCompanyInfo(event)">
+            <h3 style="font-weight:900;margin-bottom:12px;">بيانات المكان والاتصال والفروع</h3>
+            <div class="grid-2">
+              <div><label class="field-label">الشعار (عربي)</label><input class="field-input" id="ciSlogan" value="${ES.esc(info.slogan)}" /></div>
+              <div><label class="field-label">هاتف الاستقبال</label><input class="field-input" id="ciPhone" value="${ES.esc(info.phone)}" /></div>
+              <div><label class="field-label">رقم الواتساب الدولي (بدون +)</label><input class="field-input" id="ciWa" value="${ES.esc(info.whatsapp)}" /></div>
+              <div><label class="field-label">البريد الإلكتروني</label><input class="field-input" id="ciEmail" value="${ES.esc(info.email)}" /></div>
+              <div><label class="field-label">عنوان المقر والفروع</label><input class="field-input" id="ciLoc" value="${ES.esc(info.location)}" /></div>
+              <div><label class="field-label">مواعيد العمل الرسمية</label><input class="field-input" id="ciHours" value="${ES.esc(info.workingHours)}" /></div>
+              <div><label class="field-label">رقم السجل التجاري</label><input class="field-input" id="ciCr" value="${ES.esc(info.commercialReg || '')}" /></div>
+              <div><label class="field-label">الرقم الضريبي</label><input class="field-input" id="ciTax" value="${ES.esc(info.taxNumber || '')}" /></div>
+            </div>
+            <label class="field-label">نبذة عن المكتب</label>
+            <textarea class="field-input" id="ciDesc" rows="3">${ES.esc(info.description1)}</textarea>
+            <button type="submit" class="btn btn-primary">حفظ وتحديث الموقع والفواتير ✓</button>
+          </form>
+        ` : cmsTab === 'STATS' ? `
+          <form class="adm-card" onsubmit="saveStatsCms(event)">
+            <h3 style="font-weight:900;margin-bottom:12px;">إحصائيات الصفحة الرئيسية</h3>
+            ${st.statistics.map((s, i) => `
+              <div class="grid-3" style="margin-bottom:6px;">
+                <input class="field-input" id="stC_${i}" value="${ES.esc(s.count)}" />
+                <input class="field-input" id="stAr_${i}" value="${ES.esc(s.labelAr)}" />
+                <input class="field-input" id="stEn_${i}" value="${ES.esc(s.labelEn || '')}" />
+              </div>`).join('')}
+            <button type="submit" class="btn btn-primary">حفظ الأرقام ✓</button>
+          </form>
+        ` : cmsTab === 'PROJECTS' ? `
+          <form class="adm-card" onsubmit="addProjectCms(event)">
+            <h3 style="font-weight:900;margin-bottom:10px;">+ إضافة نموذج مشروع منجز</h3>
+            <div class="grid-2">
+              <input class="field-input" id="prTitle" required placeholder="عنوان المشروع *" />
+              <input class="field-input" id="prCat" value="ترجمة قانونية وعقود" placeholder="التخصص" />
+            </div>
+            <textarea class="field-input" id="prDesc" rows="2" required placeholder="وصف الإنجاز *"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">إضافة للمعرض +</button>
+          </form>
+          <div class="adm-card">
+            ${(st.projects || []).map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;"><div><strong>${ES.esc(p.title)}</strong><div style="font-size:0.78rem;color:var(--muted);">${ES.esc(p.category)}</div></div><button type="button" class="btn btn-danger btn-xs" onclick="delProjectCms('${p.id}')">حذف</button></div>`).join('')}
+          </div>
+        ` : cmsTab === 'TESTIMONIALS' ? `
+          <div class="adm-card">
+            <h3 style="font-weight:900;margin-bottom:10px;">آراء العملاء المنشورة (${st.testimonials.length})</h3>
+            ${st.testimonials.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;"><div><strong>${ES.esc(t.name)}</strong> ⭐${t.rating}<div style="font-size:0.8rem;color:var(--muted);">${ES.esc(t.comment)}</div></div><button type="button" class="btn btn-danger btn-xs" onclick="delTestiCms(${t.id})">حذف</button></div>`).join('')}
+          </div>
+        ` : `
+          <form class="adm-card" onsubmit="addFaqCms(event)">
+            <h3 style="font-weight:900;margin-bottom:10px;">+ إضافة سؤال شائع</h3>
+            <input class="field-input" id="fqQ" required placeholder="السؤال *" />
+            <textarea class="field-input" id="fqA" rows="2" required placeholder="الإجابة *"></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">إضافة +</button>
+          </form>
+          <div class="adm-card">
+            ${st.faqs.map(f => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;"><div><strong>${ES.esc(f.question)}</strong><div style="font-size:0.78rem;color:var(--muted);">${ES.esc(f.answer)}</div></div><button type="button" class="btn btn-danger btn-xs" onclick="delFaqCms(${f.id})">حذف</button></div>`).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function saveCompanyInfo(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.companyInfo.slogan = ciSlogan.value.trim();
+      st.companyInfo.phone = ciPhone.value.trim();
+      st.companyInfo.whatsapp = ciWa.value.trim();
+      st.companyInfo.bookingWhatsapp = ciWa.value.trim();
+      st.companyInfo.email = ciEmail.value.trim();
+      st.companyInfo.location = ciLoc.value.trim();
+      st.companyInfo.workingHours = ciHours.value.trim();
+      st.companyInfo.commercialReg = ciCr.value.trim();
+      st.companyInfo.taxNumber = ciTax.value.trim();
+      st.companyInfo.description1 = ciDesc.value.trim();
+      ES.setState(st); toast('تم حفظ بيانات المقر والفواتير ✓');
+    }
+    function saveStatsCms(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.statistics.forEach((s, i) => { s.count = document.getElementById('stC_' + i).value; s.labelAr = document.getElementById('stAr_' + i).value; s.labelEn = document.getElementById('stEn_' + i).value; });
+      ES.setState(st); toast('تم تحديث إحصائيات الرئيسية ✓');
+    }
+    function addProjectCms(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.projects.unshift({ id: 'pr_' + Date.now(), title: prTitle.value.trim(), titleEn: prTitle.value.trim(), category: prCat.value.trim(), description: prDesc.value.trim(), descriptionEn: prDesc.value.trim(), technologies: ['اعتماد رسمي', 'مراجعة QA'], imageUrl: 'assets/service-legal.jpg', isLive: true });
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة المشروع ✓');
+    }
+    function delProjectCms(id) { const st = ES.getState(); st.projects = st.projects.filter(p => p.id !== id); ES.setState(st); renderPanel(); }
+    function delTestiCms(id) { const st = ES.getState(); st.testimonials = st.testimonials.filter(t => t.id !== id); ES.setState(st); renderPanel(); }
+    function addFaqCms(e) { e.preventDefault(); const st = ES.getState(); st.faqs.push({ id: Date.now(), question: fqQ.value.trim(), questionEn: fqQ.value.trim(), answer: fqA.value.trim(), answerEn: fqA.value.trim() }); ES.setState(st); e.target.reset(); renderPanel(); }
+    function delFaqCms(id) { const st = ES.getState(); st.faqs = st.faqs.filter(f => f.id !== id); ES.setState(st); renderPanel(); }
+
+    /* ================= 11. ATTENDANCE ================= */
+    function renderAttendancePanel(st, box) {
+      const list = (st.attendanceRecords || []).filter(r => attSubTab === 'IN' ? !r.isCheckOut : r.isCheckOut);
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="chip ${attSubTab === 'IN' ? 'active' : ''}" onclick="attSubTab='IN';renderPanel();">سجل الحضور</button>
+            <button type="button" class="chip ${attSubTab === 'OUT' ? 'active' : ''}" onclick="attSubTab='OUT';renderPanel();">سجل الانصراف</button>
+            <button type="button" class="chip ${attSubTab === 'SCHEDULE' ? 'active' : ''}" onclick="attSubTab='SCHEDULE';renderPanel();">مواعيد الشيفت</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="quickManualCheckin()">+ تسجيل حضور موظف الآن</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportAttendanceCSV()">⬇ تصدير Excel</button>
+          </div>
+        </div>
+        ${attSubTab === 'SCHEDULE' ? `
+          <form class="adm-card" onsubmit="saveAttSched(event)">
+            <h3 style="font-weight:900;margin-bottom:12px;">مواعيد الدوام والبصمة الرسمية</h3>
+            <div class="grid-3">
+              <div><label class="field-label">بداية الحضور</label><input class="field-input" id="cfgS" value="${ES.esc(st.attendanceConfig.startTime)}" /></div>
+              <div><label class="field-label">نهاية السماح (بداية التأخير)</label><input class="field-input" id="cfgE" value="${ES.esc(st.attendanceConfig.endTime)}" /></div>
+              <div><label class="field-label">موعد الانصراف</label><input class="field-input" id="cfgD" value="${ES.esc(st.attendanceConfig.departureTime)}" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ المواعيد ✓</button>
+          </form>
+        ` : `
+          <div class="adm-card table-wrap">
+            <table>
+              <thead><tr><th>الموظف</th><th>الكود</th><th>السيلفي</th><th>التوقيت</th><th>الحالة</th><th>حذف</th></tr></thead>
+              <tbody>
+                ${list.map(r => `
+                  <tr>
+                    <td><strong>${ES.esc(r.employeeName)}</strong></td>
+                    <td>${ES.esc(r.employeeId)}</td>
+                    <td>${r.selfieUri ? `<img src="${r.selfieUri}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" />` : '—'}</td>
+                    <td dir="ltr">${ES.esc(r.attemptTimestamp)}</td>
+                    <td><span class="badge ${r.isCheckOut ? 'badge-warn' : (r.delayMinutes > 0 ? 'badge-danger' : 'badge-success')}">${ES.esc(r.status)}</span></td>
+                    <td><button type="button" class="btn btn-danger btn-xs" onclick="delAtt('${r.id}')">حذف</button></td>
+                  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">لا توجد سجلات</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `}
+      `;
+    }
+    function quickManualCheckin() {
+      const st = ES.getState();
+      openModal(`
+        <h3 style="font-weight:900;margin-bottom:12px;">تسجيل حضور / انصراف يدوي</h3>
+        <form onsubmit="submitManualAtt(event)">
+          <select class="field-input" id="maEmp">${(st.translators || []).map(t => `<option value="${ES.esc(t.trainerId)}|${ES.esc(t.name)}">${ES.esc(t.name)} (${ES.esc(t.trainerId)})</option>`).join('')}</select>
+          <select class="field-input" id="maType"><option value="IN">حضور</option><option value="OUT">انصراف</option></select>
+          <button type="submit" class="btn btn-primary" style="width:100%;">تسجيل الآن ✓</button>
+        </form>
+      `, false);
+    }
+    function submitManualAtt(e) {
+      e.preventDefault();
+      const [id, name] = document.getElementById('maEmp').value.split('|');
+      const isOut = document.getElementById('maType').value === 'OUT';
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const st = ES.getState();
+      st.attendanceRecords.unshift({ id: 'ATT-' + Date.now(), employeeId: id, employeeName: name, workingDate: today, attemptTimestamp: `${today} ${now.toTimeString().slice(0, 5)}`, status: isOut ? 'انصراف إداري' : 'حاضر في الموعد', isCheckOut: isOut, delayMinutes: 0, selfieUri: '' });
+      ES.setState(st); closeModal(); renderPanel(); toast('تم تسجيل الحضور ✓');
+    }
+    function saveAttSched(e) { e.preventDefault(); const st = ES.getState(); st.attendanceConfig = { startTime: cfgS.value, endTime: cfgE.value, departureTime: cfgD.value }; ES.setState(st); toast('تم تحديث مواعيد البصمة ✓'); }
+    function delAtt(id) { const st = ES.getState(); st.attendanceRecords = st.attendanceRecords.filter(r => r.id !== id); ES.setState(st); renderPanel(); }
+
+    /* ================= 12. REPORTS, CSV EXPORTS & JSON BACKUP ================= */
+    function renderReportsBackupPanel(st, box) {
+      const quickChips = [
+        ...(st.clients || []).slice(0, 3).map(c => ({ label: `عميل: ${c.username}`, id: c.studentId })),
+        ...(st.translators || []).slice(0, 3).map(t => ({ label: `مترجم: ${t.name}`, id: t.trainerId }))
+      ];
+      box.innerHTML = `
+        <div class="grid-2 no-print" style="margin-bottom:16px;">
+          <div class="adm-card" style="margin:0;">
+            <h3 style="font-weight:900;margin-bottom:8px;">📊 تصدير جداول Excel (CSV عربي متوافق)</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">تصدير فوري لملفات CSV بترميز UTF-8 BOM للفتح المباشر في Microsoft Excel.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportOrdersCSV()">⬇ الطلبات</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="exportFinanceCSV()">⬇ الخزينة والمصروفات</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="exportClientsCSV()">⬇ العملاء</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="exportAttendanceCSV()">⬇ الحضور</button>
+            </div>
+          </div>
+
+          <div class="adm-card" style="margin:0;">
+            <h3 style="font-weight:900;margin-bottom:8px;">💾 النسخ الاحتياطي والاستعادة الكاملة</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">احفظ نسخة احتياطية كاملة لبيانات المكان أو استعدها على أي جهاز آخر.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-navy btn-sm" onclick="downloadJsonBackup()">⬇ تحميل نسخة JSON</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆ استعادة نسخة<input type="file" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)" /></label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="resetSystemSeed()">إعادة ضبط البيانات</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card no-print">
+          <h3 style="font-weight:900;margin-bottom:10px;">🏆 استخراج شهادة وتقرير أداء فاخر (عميل أو مترجم)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input class="field-input" id="repCodeInp" style="flex:1;margin:0;" placeholder="أدخل كود العميل (EV-CL...) أو كود المترجم (TR-...)..." />
+            <button type="button" class="btn btn-primary" onclick="runReportSearch()">استخراج الشهادة</button>
+          </div>
+          <div class="chips-row" style="padding:10px 0 0;">
+            ${quickChips.map(c => `<button type="button" class="chip" onclick="document.getElementById('repCodeInp').value='${ES.esc(c.id)}';runReportSearch();">${ES.esc(c.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div id="reportOutputArea">${currentReportObj ? buildLuxuryCertHtml(currentReportObj) : ''}</div>
+      `;
+    }
+
+    function runReportSearch() {
+      const code = (document.getElementById('repCodeInp')?.value || '').trim().toUpperCase();
+      const st = ES.getState();
+      const client = (st.clients || []).find(c => c.studentId.toUpperCase() === code);
+      if (client) {
+        const ords = (st.orders || []).filter(o => o.clientId === client.studentId || o.clientPhone === client.phone);
+        const paid = ords.reduce((s, o) => s + Number(o.paidAmount || 0), 0);
+        const due = ords.reduce((s, o) => s + Number(o.remainingAmount || 0), 0);
+        currentReportObj = {
+          type: 'CLIENT', code: client.studentId, name: client.username, subtitle: `${client.clientType || 'فرد'} • ${client.phone}`,
+          kpis: [['إجمالي الطلبات', ords.length], ['المدفوع', paid + ' ج.م'], ['المتبقي', due + ' ج.م'], ['تصنيف الحساب', client.isVip ? 'VIP' : 'قياسي']],
+          rows: ords.map(o => [o.trackingCode, o.title, `${o.sourceLang} → ${o.targetLang}`, `${o.totalAmount} ج.م`])
+        };
+        renderPanel(); return;
+      }
+      const tr = (st.translators || []).find(t => t.trainerId.toUpperCase() === code);
+      if (tr) {
+        const ords = (st.orders || []).filter(o => o.translatorId === tr.id);
+        const cost = ords.reduce((s, o) => s + Number(o.translatorCost || 0), 0);
+        currentReportObj = {
+          type: 'TRANSLATOR', code: tr.trainerId, name: tr.name, subtitle: tr.title,
+          kpis: [['المشروعات المسندة', ords.length], ['مستحقات الترجمة', cost + ' ج.م'], ['التقييم', '★ ' + (tr.rating || 4.9)], ['الحالة', tr.availability]],
+          rows: ords.map(o => [o.trackingCode, o.title, o.pageCount + ' صفحة', (o.translatorCost || 0) + ' ج.م'])
+        };
+        renderPanel(); return;
+      }
+      toast('لم يتم العثور على سجل بالكود: ' + code);
+    }
+
+    function buildLuxuryCertHtml(rep) {
+      return `
+        <div class="no-print" style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn-navy btn-sm" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        </div>
+        <div class="luxury-cert">
+          <div class="cert-banner">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="assets/everest-logo-icon.png" style="width:54px;height:54px;border-radius:50%;background:#051121;padding:3px;" />
+              <div><strong style="font-size:1.15rem;">EVEREST CERTIFIED TRANSLATION</strong><div style="font-size:0.8rem;color:#7dd3fc;">${rep.type === 'CLIENT' ? 'كشف حساب وتقرير عميل رسمي' : 'تقرير أداء ومستحقات مترجم'}</div></div>
+            </div>
+            <div style="text-align:left;"><div style="font-weight:900;">الكود: ${ES.esc(rep.code)}</div><small>${new Date().toLocaleDateString('ar-EG')}</small></div>
+          </div>
+          <div style="padding:22px;">
+            <h3 style="font-weight:900;color:var(--navy-900);">${ES.esc(rep.name)}</h3>
+            <p style="color:var(--muted);font-size:0.84rem;margin-bottom:14px;">${ES.esc(rep.subtitle)}</p>
+            <div class="kpi-grid">${rep.kpis.map(([k, v]) => `<div class="kpi-box"><strong>${ES.esc(v)}</strong><span>${ES.esc(k)}</span></div>`).join('')}</div>
+            <div class="table-wrap"><table><thead><tr><th>المرجع</th><th>المشروع / المستند</th><th>التفاصيل</th><th>القيمة</th></tr></thead><tbody>
+              ${rep.rows.length ? rep.rows.map(r => `<tr>${r.map(c => `<td>${ES.esc(c)}</td>`).join('')}</tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">لا توجد سجلات بعد</td></tr>'}
+            </tbody></table></div>
+          </div>
+        </div>`;
+    }
+
+    function exportOrdersCSV() {
+      const st = ES.getState();
+      ES.exportCSV('EVEREST_Orders.csv', ['رقم التتبع', 'العميل', 'الهاتف', 'المستند', 'الخدمة', 'من', 'إلى', 'الصفحات', 'المترجم', 'المرحلة', 'الإجمالي', 'المدفوع', 'المتبقي', 'التسليم'],
+        (st.orders || []).map(o => [o.trackingCode, o.clientName, o.clientPhone, o.title, o.serviceType, o.sourceLang, o.targetLang, o.pageCount, o.translatorName, ES.getStageMeta(o.stage).labelAr, o.totalAmount, o.paidAmount, o.remainingAmount, o.dueDate]));
+      toast('تم تصدير جدول الطلبات Excel ✓');
+    }
+    function exportFinanceCSV() {
+      const st = ES.getState();
+      ES.exportCSV('EVEREST_Finance.csv', ['التاريخ', 'النوع', 'البند', 'البيان', 'رقم الطلب', 'الوسيلة', 'المبلغ', 'بواسطة'],
+        (st.transactions || []).map(t => [t.date, t.type === 'INCOME' ? 'إيراد' : 'مصروف', t.category, t.description, t.orderCode, t.method, t.amount, t.by]));
+      toast('تم تصدير كشف الخزينة Excel ✓');
+    }
+    function exportClientsCSV() {
+      const st = ES.getState();
+      ES.exportCSV('EVEREST_Clients.csv', ['الكود', 'الاسم', 'النوع', 'الهاتف', 'البريد', 'VIP', 'تاريخ التسجيل', 'ملاحظات'],
+        (st.clients || []).map(c => [c.studentId, c.username, c.clientType, c.phone, c.email, c.isVip ? 'نعم' : 'لا', c.registeredDate, c.notes]));
+      toast('تم تصدير قائمة العملاء Excel ✓');
+    }
+    function exportAttendanceCSV() {
+      const st = ES.getState();
+      ES.exportCSV('EVEREST_Attendance.csv', ['الموظف', 'الكود', 'التاريخ', 'الوقت', 'النوع', 'الحالة'],
+        (st.attendanceRecords || []).map(r => [r.employeeName, r.employeeId, r.workingDate, r.attemptTimestamp, r.isCheckOut ? 'انصراف' : 'حضور', r.status]));
+      toast('تم تصدير سجل الحضور Excel ✓');
+    }
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(ES.getState(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `EVEREST_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('تم تحميل النسخة الاحتياطية الكاملة ✓');
+    }
+    function restoreJsonBackup(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed.companyInfo || !Array.isArray(parsed.orders)) return toast('ملف النسخة الاحتياطية غير صالح');
+          ES.setState(parsed);
+          renderSidebar(); renderPanel();
+          toast('تمت استعادة بيانات المنظومة بنجاح ✓');
+        } catch { toast('تعذر قراءة ملف JSON'); }
+      };
+      r.readAsText(f);
+    }
+    function resetSystemSeed() {
+      if (!confirm('هل تريد إعادة ضبط النظام إلى البيانات الافتراضية؟')) return;
+      ES.resetToDefaultState(); renderSidebar(); renderPanel(); toast('تمت إعادة الضبط ✓');
+    }
+
+    /* ================= 13. PERMISSIONS (RBAC + TIMED PASSWORD + MAKER-CHECKER) & AUDIT LOG ================= */
+    function renderPermissionsPanel(st, box) {
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="addSubAdmin(event)">
+          <h3 style="font-weight:900;margin-bottom:6px;">+ إنشاء حساب موظف / ريسبشن بصلاحيات وتايمينج كلمة المرور</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">يملك الموظف صلاحية الإضافة والتعديل وتغيير بيانات دخوله بسهولة، بينما **الحذف ممنوع نهائياً** بدون إرسال طلب موافقة للأدمن.</p>
+          <div class="grid-3">
+            <div><label class="field-label">اسم المستخدم *</label><input class="field-input" id="saUser" required placeholder="مثال: reception2" /></div>
+            <div><label class="field-label">كلمة المرور المؤقتة *</label><input class="field-input" id="saPass" required placeholder="كلمة مرور أولية" /></div>
+            <div><label class="field-label">المسمى الوظيفي</label><input class="field-input" id="saRole" placeholder="ريسبشن / محاسب / منسق" value="موظف استقبال" /></div>
+          </div>
+
+          <div style="background:var(--cyan-50);border:1px solid var(--cyan-100);border-radius:14px;padding:12px 14px;margin-bottom:14px;">
+            <strong style="display:block;font-size:0.84rem;color:var(--navy-900);margin-bottom:8px;">🔐 سياسة كلمة المرور والتايمينج (للموظف الجديد):</strong>
+            <div class="grid-2" style="align-items:center;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <label style="font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="saMustOnce" checked /> <span>إلزام بتغيير كلمة المرور لمرة واحدة عند أول دخول</span></label>
+                <label style="font-size:0.82rem;font-weight:700;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="saAllowSelfCreds" checked /> <span>السماح للموظف بتغيير اسم المستخدم وكلمة المرور بنفسه في أي وقت</span></label>
+              </div>
+              <div>
+                <label class="field-label">⏳ تايمينج انتهاء كلمة المرور (تُطلب إعادة التغيير تلقائياً عند انتهاء الوقت):</label>
+                <select class="field-input" id="saExpMins" style="margin:0;">
+                  <option value="0">بدون انتهاء تلقائي (مرة واحدة فقط أو دائم)</option>
+                  <option value="1">دقيقة واحدة (للتجربة الفورية)</option>
+                  <option value="15">كل 15 دقيقة</option>
+                  <option value="60">كل ساعة</option>
+                  <option value="1440" selected>كل 24 ساعة (يومي)</option>
+                  <option value="10080">كل 7 أيام (أسبوعي)</option>
+                  <option value="43200">كل 30 يوماً (شهري)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <label class="field-label">1. الأقسام المسموح للموظف برؤيتها والتعديل بها:</label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;margin-bottom:14px;font-size:0.82rem;">
+            ${ES.ADMIN_SECTIONS.map(s => `<label style="background:var(--surface-2);border:1px solid var(--border);padding:7px 10px;border-radius:10px;"><input type="checkbox" class="sa-perm" value="${s.key}" ${['DASHBOARD', 'POS_INTAKE', 'WORKFLOW_BOARD', 'QUOTES', 'CLIENTS_CRM', 'AI_COPILOT', 'APPROVALS'].includes(s.key) ? 'checked' : ''} /> ${s.icon} ${s.title}</label>`).join('')}
+          </div>
+          <label class="field-label">2. الإجراءات الحساسة (الحذف مغلق افتراضياً — يتطلب موافقة الأدمن):</label>
+          <div class="addon-checks" style="margin-bottom:14px;">
+            <label class="addon-check"><input type="checkbox" id="actDel" /> <span>السماح بالحذف المباشر (غير مستحسن — يُفضل موافقة الأدمن)</span></label>
+            <label class="addon-check"><input type="checkbox" id="actPrice" /> <span>السماح بالخصم وتعديل الأسعار</span></label>
+            <label class="addon-check"><input type="checkbox" id="actPay" /> <span>السماح باعتماد التحويلات المالية</span></label>
+            <label class="addon-check"><input type="checkbox" id="actPayroll" /> <span>السماح بصرف مستحقات المترجمين</span></label>
+            <label class="addon-check"><input type="checkbox" id="actApi" /> <span>السماح بتعديل مفاتيح API</span></label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">إنشاء حساب الموظف وتطبيق التايمينج +</button>
+        </form>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="adm-card">
+            <h3 style="font-weight:900;margin-bottom:10px;">حسابات الموظفين والريسبشن (${(st.subAdmins || []).length})</h3>
+            ${(st.subAdmins || []).map(sa => {
+              const acts = sa.actions || {};
+              const expMin = Number(sa.passwordExpiryMinutes || 0);
+              const expLeftMin = sa.passwordExpiresAt ? Math.max(0, Math.round((sa.passwordExpiresAt - Date.now()) / 60000)) : 0;
+              return `
+                <div style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                    <div>
+                      <strong>${ES.esc(sa.username)}</strong>
+                      <span class="badge ${sa.isBlocked ? 'badge-danger' : 'badge-success'}">${sa.isBlocked ? 'محظور' : 'نشط'}</span>
+                      ${sa.mustChangePasswordOnce ? '<span class="badge badge-warn">🔑 تغيير إلزامي بالدخول القادم</span>' : ''}
+                      ${expMin > 0 ? `<span class="badge badge-info">⏳ تايمينج: ${expLeftMin > 0 ? 'متبقي ' + expLeftMin + ' د' : 'انتهى التوقيت!'}</span>` : ''}
+                      <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">${ES.esc(sa.roleTitle || '')} • ${sa.allowedSections.length} أقسام • ${sa.canChangeCredentials !== false ? 'يمكنه تغيير اليوزر/الباسورد ✓' : 'تغيير الحساب مغلق'}</div>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-amber btn-xs" onclick="forceStaffPasswordReset('${sa.id}')">🔑 إجبار تغيير الباسورد</button>
+                      <button type="button" class="btn btn-soft btn-xs" onclick="toggleSubAdmin('${sa.id}')">${sa.isBlocked ? 'فك حظر' : 'حظر'}</button>
+                      <button type="button" class="btn btn-danger btn-xs" onclick="delSubAdmin('${sa.id}')">حذف</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-xs ${acts.canDelete ? 'btn-green' : 'btn-outline'}" onclick="toggleSubAction('${sa.id}','canDelete')">${acts.canDelete ? '✓ حذف مباشر' : '🛡️ الحذف بموافقة الأدمن'}</button>
+                    <button type="button" class="btn btn-xs ${acts.canEditPrices ? 'btn-green' : 'btn-outline'}" onclick="toggleSubAction('${sa.id}','canEditPrices')">${acts.canEditPrices ? '✓ خصم وأسعار' : '🛡️ الخصم بموافقة الأدمن'}</button>
+                    <button type="button" class="btn btn-xs ${acts.canApprovePayments ? 'btn-green' : 'btn-outline'}" onclick="toggleSubAction('${sa.id}','canApprovePayments')">${acts.canApprovePayments ? '✓ اعتماد دفع' : '🛡️ الدفع بموافقة الأدمن'}</button>
+                    <button type="button" class="btn btn-xs ${sa.canChangeCredentials !== false ? 'btn-soft' : 'btn-outline'}" onclick="toggleSelfCreds('${sa.id}')">${sa.canChangeCredentials !== false ? '👤 تغيير الحساب مفعل' : '🔒 تغيير الحساب مغلق'}</button>
+                  </div>
+                </div>`;
+            }).join('') || '<p style="color:var(--muted);">لا توجد حسابات فرعية</p>'}
+          </div>
+
+          <div class="adm-card">
+            <h3 style="font-weight:900;margin-bottom:10px;">📜 سجل نشاط النظام (Audit Log)</h3>
+            <div style="max-height:380px;overflow-y:auto;">
+              ${(st.auditLog || []).slice(0, 35).map(a => `
+                <div style="padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:0.8rem;">
+                  <div style="display:flex;justify-content:space-between;"><strong>${ES.esc(a.actor)}</strong><small style="color:var(--muted);" dir="ltr">${ES.esc(a.at)}</small></div>
+                  <div style="color:var(--ink-2);">${ES.esc(a.action)} ${a.target ? `<span class="badge badge-neutral" dir="ltr">${ES.esc(a.target)}</span>` : ''}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function addSubAdmin(e) {
+      e.preventDefault();
+      const perms = Array.from(document.querySelectorAll('.sa-perm:checked')).map(c => c.value);
+      if (!perms.length) return toast('اختر قسماً واحداً على الأقل');
+      const st = ES.getState();
+      const uname = saUser.value.trim();
+      if ((st.subAdmins || []).some(s => s.username.toLowerCase() === uname.toLowerCase())) {
+        return toast('اسم المستخدم موجود بالفعل!');
+      }
+      const expMins = Number(document.getElementById('saExpMins')?.value || 0);
+      st.subAdmins.push({
+        id: 'sa_' + Date.now(), username: uname, password: saPass.value.trim(),
+        roleTitle: saRole.value.trim() || 'موظف استقبال', allowedSections: Array.from(new Set([...perms, 'AI_COPILOT', 'APPROVALS'])),
+        actions: {
+          canDelete: !!document.getElementById('actDel')?.checked,
+          canEditPrices: !!document.getElementById('actPrice')?.checked,
+          canApprovePayments: !!document.getElementById('actPay')?.checked,
+          canSettlePayroll: !!document.getElementById('actPayroll')?.checked,
+          canEditApiConfig: !!document.getElementById('actApi')?.checked
+        },
+        mustChangePasswordOnce: !!document.getElementById('saMustOnce')?.checked,
+        passwordExpiryMinutes: expMins,
+        passwordExpiresAt: expMins > 0 ? (Date.now() + expMins * 60 * 1000) : 0,
+        canChangeCredentials: !!document.getElementById('saAllowSelfCreds')?.checked,
+        passwordChangedCount: 0,
+        lastPasswordChangeAt: '',
+        isBlocked: false
+      });
+      ES.logAudit(st, actorName(), 'إنشاء حساب موظف بتايمينج وصلاحيات محددة', uname);
+      ES.setState(st); e.target.reset(); renderPanel(); toast(`تم إنشاء حساب (${uname}) مع تفعيل سياسة كلمة المرور ✓`);
+    }
+    function forceStaffPasswordReset(id) {
+      const st = ES.getState();
+      st.subAdmins = st.subAdmins.map(s => s.id === id ? { ...s, mustChangePasswordOnce: true } : s);
+      ES.logAudit(st, actorName(), 'تفعيل تغيير كلمة المرور الإلزامي للموظف', id);
+      ES.setState(st); renderPanel(); toast('تم تفعيل إلزام تغيير كلمة المرور عند الدخول القادم للموظف 🔑');
+    }
+    function toggleSelfCreds(id) {
+      const st = ES.getState();
+      st.subAdmins = st.subAdmins.map(s => s.id === id ? { ...s, canChangeCredentials: s.canChangeCredentials === false } : s);
+      ES.setState(st); renderPanel(); toast('تم تحديث صلاحية تعديل بيانات الحساب ✓');
+    }
+    function toggleSubAction(id, key) {
+      const st = ES.getState();
+      st.subAdmins = st.subAdmins.map(s => {
+        if (s.id !== id) return s;
+        const actions = { ...(s.actions || {}), [key]: !(s.actions && s.actions[key]) };
+        return { ...s, actions };
+      });
+      ES.setState(st); renderPanel(); toast('تم تحديث قيد الصلاحية فوراً ✓');
+    }
+    function toggleSubAdmin(id) { const st = ES.getState(); st.subAdmins = st.subAdmins.map(s => s.id === id ? { ...s, isBlocked: !s.isBlocked } : s); ES.setState(st); renderPanel(); }
+    function delSubAdmin(id) { const st = ES.getState(); st.subAdmins = st.subAdmins.filter(s => s.id !== id); ES.setState(st); renderPanel(); }
+
+    /* ================= 14. NOTIFICATIONS ================= */
+    function renderNotificationsPanel(st, box) {
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="publishNotif(event)">
+          <h3 style="font-weight:900;margin-bottom:10px;">🔔 إرسال إشعار فوري للموقع وبوابة العملاء</h3>
+          <div class="grid-2">
+            <input class="field-input" id="nfTitle" placeholder="عنوان الإشعار *" required />
+            <select class="field-input" id="nfPriority"><option value="INFO">تحديث عام</option><option value="PROMO">عرض خاص</option></select>
+          </div>
+          <textarea class="field-input" id="nfBody" rows="3" required placeholder="نص الإشعار *"></textarea>
+          <button type="submit" class="btn btn-primary">نشر الإشعار الآن 🔔</button>
+        </form>
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:10px;">سجل الإشعارات (${st.notifications.length})</h3>
+          ${st.notifications.map(n => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;">
+              <div><strong>${ES.esc(n.title)}</strong><div style="font-size:0.8rem;color:var(--muted);">${ES.esc(n.content)}</div></div>
+              <button type="button" class="btn btn-danger btn-xs" onclick="delNotif('${n.id}')">حذف</button>
+            </div>`).join('')}
+        </div>
+      `;
+    }
+    function publishNotif(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.notifications.unshift({ id: 'nf_' + Date.now(), title: nfTitle.value.trim(), content: nfBody.value.trim(), priority: nfPriority.value, targetClientId: 'ALL', imageUrl: '', timestamp: Date.now() });
+      ES.logAudit(st, actorName(), 'نشر إشعار عام', nfTitle.value.trim());
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تم نشر الإشعار ومزامنته فوراً ✓');
+    }
+    function delNotif(id) { const st = ES.getState(); st.notifications = st.notifications.filter(n => n.id !== id); ES.setState(st); renderPanel(); }
+
+    /* ================= ENTERPRISE v4: PAYMENT LINKS & API GATEWAY HUB ================= */
+    function issueAndCopyPayLink(orderId) {
+      const st = ES.getState();
+      const link = ES.createPaymentLink(st, orderId, 7, '', actorName());
+      if (!link) return toast('تعذر إصدار رابط الدفع');
+      ES.setState(st);
+      const url = ES.getPaymentLinkUrl(link);
+      navigator.clipboard?.writeText(url).catch(() => {});
+      renderSidebar();
+      openOrderCommandModal(orderId);
+      toast(`تم إصدار ونسخ رابط الدفع (${link.id}) ✓`);
+    }
+
+    function settleTranslatorDue(trId, dueAmount) {
+      if (!confirm(`تأكيد صرف مستحقات المترجم بمبلغ ${dueAmount} ج.م وترحيلها لمصروفات الخزينة؟`)) return;
+      const st = ES.getState();
+      const tr = (st.translators || []).find(t => t.id === trId);
+      if (!tr) return;
+      tr.paidPayouts = Number(tr.paidPayouts || 0) + Number(dueAmount);
+      st.transactions.unshift({
+        id: 'TX-' + Date.now(), type: 'EXPENSE', category: 'مستحقات مترجمين', orderCode: tr.trainerId,
+        description: `صرف مستحقات المترجم: ${tr.name}`, amount: Number(dueAmount),
+        method: 'إنستاباي', date: new Date().toISOString().slice(0, 10), by: actorName()
+      });
+      ES.logAudit(st, actorName(), `صرف مستحقات مترجم (${dueAmount} ج.م)`, tr.name);
+      ES.setState(st);
+      renderPanel();
+      toast(`تم صرف ${dueAmount} ج.م للمترجم وترحيلها في الخزينة ✓`);
+    }
+
+    function renderPaymentApiPanel(st, box) {
+      const cfg = st.paymentApiConfig;
+      const links = st.paymentLinks || [];
+      const logs = st.paymentGatewayLogs || [];
+      const unpaidOrders = (st.orders || []).filter(o => Number(o.remainingAmount) > 0);
+      const activeCount = links.filter(l => l.status === 'ACTIVE').length;
+      const paidTotal = logs.filter(l => l.status === 'SUCCESS').reduce((s, l) => s + Number(l.amount || 0), 0);
+
+      box.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong style="color:var(--cyan-600);">${activeCount}</strong><span>روابط دفع نشطة</span></div>
+          <div class="kpi-box"><strong style="color:var(--green-ink);">${paidTotal.toLocaleString('ar-EG')} ج.م</strong><span>تحصيل بوابات API</span></div>
+          <div class="kpi-box"><strong style="color:var(--navy-900);">${Object.values(cfg.providers).filter(p => p.enabled).length} / 5</strong><span>بوابات دفع مفعلة</span></div>
+          <div class="kpi-box"><strong style="color:${cfg.mode === 'LIVE' ? 'var(--green-ink)' : 'var(--gold-600)'};">${cfg.mode}</strong><span>وضع التشغيل الحالي</span></div>
+        </div>
+
+        <form class="adm-card" onsubmit="generateNewPayLink(event)">
+          <h3 style="font-weight:900;margin-bottom:10px;">⚡ إصدار رابط دفع إلكتروني فوري لعميل</h3>
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label class="field-label">الطلب / الفاتورة المستحقة</label>
+              <select class="field-input" id="plOrderId" required>
+                ${unpaidOrders.length ? unpaidOrders.map(o => `<option value="${ES.esc(o.id)}">${ES.esc(o.trackingCode)} — ${ES.esc(o.clientName)} (متبقي ${o.remainingAmount} ج.م)</option>`).join('') : '<option value="">لا توجد فواتير غير مسددة حالياً</option>'}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">صلاحية الرابط (بالأيام)</label>
+              <input class="field-input" type="number" min="1" max="60" id="plDays" value="7" />
+            </div>
+            <div style="padding-bottom:12px;">
+              <button type="submit" class="btn btn-primary" style="width:100%;height:44px;" ${!unpaidOrders.length ? 'disabled' : ''}>توليد رابط الدفع +</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:12px;">روابط الدفع الصادرة (${links.length})</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الرابط / الطلب</th><th>العميل</th><th>المبلغ</th><th>الحالة</th><th>المرجع البنكي</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${links.map(l => {
+                  const url = ES.getPaymentLinkUrl(l);
+                  const wa = ES.normalizePhone(l.clientPhone);
+                  return `
+                    <tr>
+                      <td class="nowrap"><strong dir="ltr">${ES.esc(l.id)}</strong><br><small dir="ltr" style="color:var(--cyan-600);">${ES.esc(l.orderCode)}</small></td>
+                      <td><strong>${ES.esc(l.clientName)}</strong><br><small style="color:var(--muted);">${ES.esc(l.title)}</small></td>
+                      <td class="nowrap"><strong>${Number(l.amount).toLocaleString('ar-EG')} ج.م</strong></td>
+                      <td class="nowrap"><span class="badge ${l.status === 'PAID' ? 'badge-success' : 'badge-warn'}">${l.status === 'PAID' ? 'مدفوع ✓' : 'نشط بانتظار الدفع'}</span></td>
+                      <td class="nowrap" dir="ltr"><small>${ES.esc(l.gatewayRef || '—')}</small></td>
+                      <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <a class="btn btn-primary btn-xs" href="${ES.esc(url)}" target="_blank">فتح الرابط ↗</a>
+                        <button type="button" class="btn btn-soft btn-xs" onclick="navigator.clipboard?.writeText('${ES.esc(url)}');toast('تم نسخ رابط الدفع ✓')">نسخ</button>
+                        ${wa && l.status === 'ACTIVE' ? `<a class="btn btn-green btn-xs" target="_blank" href="https://wa.me/${wa}?text=${encodeURIComponent(`مرحباً ${l.clientName}، رابط الدفع الإلكتروني الآمن لطلبك (${l.orderCode}) بمبلغ ${l.amount} ج.م:\n${url}`)}">واتساب</a>` : ''}
+                        <button type="button" class="btn btn-danger btn-xs" onclick="deletePayLink('${l.id}')">حذف</button>
+                      </td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">لا توجد روابط دفع</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="adm-card" onsubmit="savePaymentApiConfig(event)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-weight:900;">🔌 إعدادات ربط بوابات الدفع (Payment Gateway APIs)</h3>
+            <select class="field-input" id="apiModeSel" style="width:auto;margin:0;padding:6px 14px;">
+              <option value="SANDBOX" ${cfg.mode === 'SANDBOX' ? 'selected' : ''}>🧪 Sandbox (تجربة حية فورية)</option>
+              <option value="LIVE" ${cfg.mode === 'LIVE' ? 'selected' : ''}>🚀 Production LIVE API</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div><label class="field-label">رابط Webhook لاستقبال إشعارات الدفع</label><input class="field-input" id="apiWebhook" dir="ltr" value="${ES.esc(cfg.webhookUrl || '')}" placeholder="https://api.yourdomain.com/webhooks/everest-pay" /></div>
+            <div><label class="field-label">Webhook HMAC Secret</label><input class="field-input" id="apiWhSec" dir="ltr" value="${ES.esc(cfg.webhookSecret || '')}" /></div>
+            <div><label class="field-label">Paymob Integration ID (Cards)</label><input class="field-input" id="apiPmCard" dir="ltr" value="${ES.esc(cfg.providers.paymob.integrationIdCard || '')}" /></div>
+            <div><label class="field-label">Paymob API Key (للإنتاج)</label><input class="field-input" type="password" id="apiPmKey" dir="ltr" value="${ES.esc(cfg.providers.paymob.apiKey || '')}" placeholder="أدخل مفتاح Paymob عند التفعيل الحي" /></div>
+            <div><label class="field-label">FawryPay Merchant Code</label><input class="field-input" id="apiFawry" dir="ltr" value="${ES.esc(cfg.providers.fawry.merchantCode || '')}" /></div>
+            <div><label class="field-label">Stripe Publishable Key (Global)</label><input class="field-input" id="apiStripe" dir="ltr" value="${ES.esc(cfg.providers.stripe.publishableKey || '')}" placeholder="pk_live_..." /></div>
+            <div><label class="field-label">InstaPay IPA Address</label><input class="field-input" id="apiIpa" dir="ltr" value="${ES.esc(cfg.providers.instapay.ipaAddress || '')}" /></div>
+            <div><label class="field-label">رقم محفظة Vodafone Cash</label><input class="field-input" id="apiVf" dir="ltr" value="${ES.esc(cfg.providers.instapay.walletNumber || '')}" /></div>
+          </div>
+          <div class="addon-checks" style="margin-bottom:14px;">
+            <label class="addon-check"><input type="checkbox" id="enPaymob" ${cfg.providers.paymob.enabled ? 'checked' : ''} /> <span>Paymob Egypt</span></label>
+            <label class="addon-check"><input type="checkbox" id="enFawry" ${cfg.providers.fawry.enabled ? 'checked' : ''} /> <span>FawryPay</span></label>
+            <label class="addon-check"><input type="checkbox" id="enStripe" ${cfg.providers.stripe.enabled ? 'checked' : ''} /> <span>Stripe Global</span></label>
+            <label class="addon-check"><input type="checkbox" id="enTap" ${cfg.providers.tap.enabled ? 'checked' : ''} /> <span>Tap Payments</span></label>
+            <label class="addon-check"><input type="checkbox" id="enInsta" ${cfg.providers.instapay.enabled ? 'checked' : ''} /> <span>InstaPay / Wallet</span></label>
+          </div>
+          <button type="submit" class="btn btn-primary">حفظ وتفعيل إعدادات API الدفع ✓</button>
+        </form>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:10px;">📡 سجل معاملات واستجابات API (${logs.length})</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المرجع</th><th>البوابة والوسيلة</th><th>الطلب</th><th>المبلغ</th><th>HTTP</th><th>التوقيت</th></tr></thead>
+              <tbody>
+                ${logs.map(g => `
+                  <tr>
+                    <td class="nowrap" dir="ltr"><strong>${ES.esc(g.ref)}</strong></td>
+                    <td>${ES.esc(g.provider)} · <small>${ES.esc(g.method)}</small></td>
+                    <td class="nowrap" dir="ltr">${ES.esc(g.orderCode)}</td>
+                    <td class="nowrap"><strong style="color:var(--green-ink);">${Number(g.amount).toLocaleString('ar-EG')} ج.م</strong></td>
+                    <td><span class="badge badge-success">${g.httpStatus} OK</span></td>
+                    <td class="nowrap" dir="ltr"><small>${ES.esc(g.timestamp)}</small></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateNewPayLink(e) {
+      e.preventDefault();
+      const oid = document.getElementById('plOrderId').value;
+      if (!oid) return;
+      const st = ES.getState();
+      const link = ES.createPaymentLink(st, oid, Number(document.getElementById('plDays').value || 7), '', actorName());
+      ES.setState(st);
+      const url = ES.getPaymentLinkUrl(link);
+      navigator.clipboard?.writeText(url).catch(() => {});
+      renderSidebar(); renderPanel();
+      toast(`تم إصدار رابط الدفع ${link.id} ونسخه للحافظة ✓`);
+    }
+    function deletePayLink(id) {
+      const st = ES.getState();
+      st.paymentLinks = (st.paymentLinks || []).filter(l => l.id !== id);
+      ES.setState(st); renderSidebar(); renderPanel();
+    }
+    function savePaymentApiConfig(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const c = st.paymentApiConfig;
+      c.mode = document.getElementById('apiModeSel').value;
+      c.webhookUrl = document.getElementById('apiWebhook').value.trim();
+      c.webhookSecret = document.getElementById('apiWhSec').value.trim();
+      c.providers.paymob.integrationIdCard = document.getElementById('apiPmCard').value.trim();
+      c.providers.paymob.apiKey = document.getElementById('apiPmKey').value.trim();
+      c.providers.fawry.merchantCode = document.getElementById('apiFawry').value.trim();
+      c.providers.stripe.publishableKey = document.getElementById('apiStripe').value.trim();
+      c.providers.instapay.ipaAddress = document.getElementById('apiIpa').value.trim();
+      c.providers.instapay.walletNumber = document.getElementById('apiVf').value.trim();
+      c.providers.paymob.enabled = document.getElementById('enPaymob').checked;
+      c.providers.fawry.enabled = document.getElementById('enFawry').checked;
+      c.providers.stripe.enabled = document.getElementById('enStripe').checked;
+      c.providers.tap.enabled = document.getElementById('enTap').checked;
+      c.providers.instapay.enabled = document.getElementById('enInsta').checked;
+      ES.logAudit(st, actorName(), `تحديث إعدادات بوابات API الدفع (${c.mode})`, 'Payment API');
+      ES.setState(st); renderPanel();
+      toast('تم حفظ وتفعيل إعدادات بوابات الدفع ✓');
+    }
+
+    /* ================= ENTERPRISE v4: PRO DISCOUNTS & PROMO CODES ================= */
+    function renderPromosPanel(st, box) {
+      const promos = st.promoCodes || [];
+      const tiers = st.pricingConfig.volumeDiscounts || [];
+      box.innerHTML = `
+        <form class="adm-card" onsubmit="addNewPromo(event)">
+          <h3 style="font-weight:900;margin-bottom:12px;">🏷️ إنشاء كود خصم محترفين جديد (يعمل بالموقع وروابط الدفع)</h3>
+          <div class="grid-3">
+            <input class="field-input" id="prCode" required placeholder="الكود (مثال: EVEREST25) *" style="text-transform:uppercase;" />
+            <input class="field-input" id="prTitle" required placeholder="وصف الخصم *" />
+            <select class="field-input" id="prType"><option value="PERCENT">نسبة مئوية (%)</option><option value="FIXED">مبلغ ثابت (ج.م)</option></select>
+            <input class="field-input" type="number" min="1" id="prVal" required placeholder="قيمة الخصم *" value="15" />
+            <input class="field-input" type="number" min="0" id="prMin" placeholder="الحد الأدنى للطلب (ج.م)" value="300" />
+            <input class="field-input" type="date" id="prExp" value="2027-12-31" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">إنشاء وتفعيل الكود +</button>
+        </form>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:12px;">أكواد الخصم المفعّلة (${promos.length})</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الكود</th><th>الوصف والشريحة</th><th>القيمة</th><th>الحد الأدنى</th><th>الاستخدام</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody>
+                ${promos.map(p => `
+                  <tr>
+                    <td><strong dir="ltr" style="color:var(--navy-900);background:var(--gold-50);padding:3px 9px;border-radius:8px;border:1px solid var(--gold-100);">${ES.esc(p.code)}</strong></td>
+                    <td><strong>${ES.esc(p.title)}</strong><br><small style="color:var(--muted);">${ES.esc(p.segment || 'الكل')} • ينتهي ${ES.esc(p.expiresAt)}</small></td>
+                    <td class="nowrap"><strong>${p.type === 'PERCENT' ? p.value + '%' : p.value + ' ج.م'}</strong></td>
+                    <td class="nowrap">${p.minOrder} ج.م</td>
+                    <td>${p.usedCount || 0} / ${p.maxUses || '∞'}</td>
+                    <td><span class="badge ${p.active ? 'badge-success' : 'badge-neutral'}">${p.active ? 'مفعل' : 'متوقف'}</span></td>
+                    <td style="display:flex;gap:5px;">
+                      <button type="button" class="btn btn-soft btn-xs" onclick="togglePromo('${p.id}')">${p.active ? 'إيقاف' : 'تفعيل'}</button>
+                      <button type="button" class="btn btn-danger btn-xs" onclick="deletePromo('${p.id}')">حذف</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <form class="adm-card" onsubmit="saveVolumeTiers(event)">
+          <h3 style="font-weight:900;margin-bottom:6px;">📉 شرائح خصم الكميات التلقائي للمشروعات والشركات</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">تُطبّق تلقائياً في حاسبة الأسعار عندما يتجاوز حجم المستند عدد الصفحات المحدد.</p>
+          ${tiers.map((t, i) => `
+            <div class="grid-3" style="margin-bottom:6px;">
+              <div><label class="field-label">بدءاً من عدد صفحات</label><input class="field-input" type="number" id="vtMin_${i}" value="${t.minPages}" /></div>
+              <div><label class="field-label">نسبة الخصم (%)</label><input class="field-input" type="number" id="vtPct_${i}" value="${t.percent}" /></div>
+              <div><label class="field-label">اسم الشريحة</label><input class="field-input" id="vtLbl_${i}" value="${ES.esc(t.labelAr)}" /></div>
+            </div>`).join('')}
+          <button type="submit" class="btn btn-primary btn-sm">حفظ شرائح خصم الكميات ✓</button>
+        </form>
+      `;
+    }
+
+    function addNewPromo(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const code = document.getElementById('prCode').value.trim().toUpperCase();
+      st.promoCodes.unshift({
+        id: 'PR-' + Date.now(), code, title: document.getElementById('prTitle').value.trim(),
+        type: document.getElementById('prType').value, value: Number(document.getElementById('prVal').value || 10),
+        minOrder: Number(document.getElementById('prMin').value || 0), maxDiscount: 3000,
+        active: true, usedCount: 0, maxUses: 500, expiresAt: document.getElementById('prExp').value || '2027-12-31', segment: 'محترفين'
+      });
+      ES.logAudit(st, actorName(), 'إنشاء كود خصم جديد', code);
+      ES.setState(st); e.target.reset(); renderPanel(); toast(`تم تفعيل كود الخصم ${code} ✓`);
+    }
+    function togglePromo(id) { const st = ES.getState(); st.promoCodes = st.promoCodes.map(p => p.id === id ? { ...p, active: !p.active } : p); ES.setState(st); renderPanel(); }
+    function deletePromo(id) { const st = ES.getState(); st.promoCodes = st.promoCodes.filter(p => p.id !== id); ES.setState(st); renderPanel(); }
+    function saveVolumeTiers(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.pricingConfig.volumeDiscounts.forEach((t, i) => {
+        t.minPages = Number(document.getElementById('vtMin_' + i).value || 10);
+        t.percent = Number(document.getElementById('vtPct_' + i).value || 5);
+        t.labelAr = document.getElementById('vtLbl_' + i).value.trim();
+      });
+      ES.setState(st); toast('تم تحديث شرائح خصم الكميات ومزامنتها ✓');
+    }
+
+    /* ================= ENTERPRISE v4: BRANCHES & OFFICE INVENTORY ================= */
+    function renderBranchesInventoryPanel(st, box) {
+      const branches = st.branches || [];
+      const inv = st.inventory || [];
+      const orders = st.orders || [];
+      box.innerHTML = `
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:12px;">🏢 فروع ومقرات المؤسسة (${branches.length})</h3>
+          <div class="grid-2" style="margin-bottom:14px;">
+            ${branches.map(b => {
+              const cnt = orders.filter(o => o.branchId === b.id).length;
+              return `
+                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong style="color:var(--navy-900);">${ES.esc(b.name)}</strong>
+                    <span class="badge badge-success">${ES.esc(b.status)}</span>
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--muted);line-height:1.8;">
+                    <div>📍 ${ES.esc(b.address)}</div>
+                    <div>👤 المدير: ${ES.esc(b.manager)} • 📱 ${ES.esc(b.phone)}</div>
+                    <div>📦 الطلبات المسجلة: <strong>${cnt}</strong></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          <form onsubmit="addBranchItem(event)" class="grid-3" style="padding-top:12px;border-top:1px solid var(--border);">
+            <input class="field-input" id="brName" required placeholder="اسم الفرع الجديد *" />
+            <input class="field-input" id="brMgr" required placeholder="مدير الفرع *" />
+            <input class="field-input" id="brAddr" required placeholder="العنوان *" />
+            <input class="field-input" id="brPhone" placeholder="رقم الهاتف" />
+            <input class="field-input" id="brCity" placeholder="المدينة" value="القاهرة" />
+            <button type="submit" class="btn btn-primary" style="height:44px;">+ إضافة فرع للمؤسسة</button>
+          </form>
+        </div>
+
+        <div class="adm-card">
+          <h3 style="font-weight:900;margin-bottom:12px;">📦 مخزون المقر: الورق المعتمد، الأختام، والحافظات (${inv.length})</h3>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead><tr><th>الصنف</th><th>الفئة</th><th>الرصيد الحالي</th><th>حد التنبيه</th><th>تكلفة الوحدة</th><th>تحكم سريع</th></tr></thead>
+              <tbody>
+                ${inv.map(i => {
+                  const low = Number(i.qty) <= Number(i.minQty);
+                  return `
+                    <tr>
+                      <td><strong>${ES.esc(i.name)}</strong></td>
+                      <td><span class="badge badge-neutral">${ES.esc(i.category)}</span></td>
+                      <td><span class="badge ${low ? 'badge-danger' : 'badge-success'}">${i.qty} ${low ? '⚠️ منخفض' : 'متوفر'}</span></td>
+                      <td>${i.minQty}</td>
+                      <td class="nowrap">${i.unitCost} ج.م</td>
+                      <td style="display:flex;gap:5px;">
+                        <button type="button" class="btn btn-soft btn-xs" onclick="adjustInv('${i.id}', 1)">+1</button>
+                        <button type="button" class="btn btn-outline btn-xs" onclick="adjustInv('${i.id}', -1)">-1</button>
+                        <button type="button" class="btn btn-danger btn-xs" onclick="deleteInv('${i.id}')">حذف</button>
+                      </td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <form onsubmit="addInvItem(event)" class="grid-3" style="padding-top:12px;border-top:1px solid var(--border);">
+            <input class="field-input" id="ivName" required placeholder="اسم الصنف (ورق/ختم/حبر) *" />
+            <input class="field-input" id="ivCat" value="ورق معتمد" placeholder="الفئة" />
+            <input class="field-input" type="number" id="ivQty" value="10" placeholder="الكمية" />
+            <input class="field-input" type="number" id="ivMin" value="5" placeholder="حد التنبيه" />
+            <input class="field-input" type="number" id="ivCost" value="200" placeholder="سعر الوحدة ج.م" />
+            <button type="submit" class="btn btn-primary" style="height:44px;">+ إضافة للمخزون</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function addBranchItem(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.branches.push({ id: 'BR-' + Date.now().toString().slice(-4), name: brName.value.trim(), manager: brMgr.value.trim(), address: brAddr.value.trim(), phone: brPhone.value.trim(), city: brCity.value.trim(), status: 'مفتوح' });
+      ES.setState(st); e.target.reset(); renderPanel(); toast('تمت إضافة الفرع الجديد ✓');
+    }
+    function addInvItem(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.inventory.unshift({ id: 'INV-' + Date.now(), name: ivName.value.trim(), category: ivCat.value.trim(), qty: Number(ivQty.value || 0), minQty: Number(ivMin.value || 3), unitCost: Number(ivCost.value || 0), branchId: 'BR-CAI', updatedAt: new Date().toISOString().slice(0, 10) });
+      ES.setState(st); e.target.reset(); renderSidebar(); renderPanel(); toast('تمت إضافة الصنف للمخزون ✓');
+    }
+    function adjustInv(id, delta) {
+      const st = ES.getState();
+      st.inventory = st.inventory.map(i => i.id === id ? { ...i, qty: Math.max(0, Number(i.qty) + delta) } : i);
+      ES.setState(st); renderSidebar(); renderPanel();
+    }
+    function deleteInv(id) {
+      const st = ES.getState();
+      st.inventory = st.inventory.filter(i => i.id !== id);
+      ES.setState(st); renderSidebar(); renderPanel();
+    }
+
+    /* ================= ENTERPRISE v5: MAKER-CHECKER APPROVAL GUARD ================= */
+    function openApprovalRequestModal(actionType, actionLabel, targetId, targetLabel, payload = {}) {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-weight:900;color:var(--navy-900);">🛡️ صلاحية محمية — إرسال طلب موافقة للأدمن</h3>
+          <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:var(--amber-bg);color:var(--amber-ink);border-radius:12px;padding:12px 14px;font-size:0.84rem;font-weight:700;margin-bottom:14px;">
+          لا تملك صلاحية تنفيذ <strong>(${ES.esc(actionLabel)})</strong> بشكل مباشر. سيتم إرسال طلب رسمي إلى مدير النظام للموافقة عليه وتنفيذه تلقائياً.
+        </div>
+        <form onsubmit="submitStaffApprovalForm(event)">
+          <input type="hidden" id="apType" value="${ES.esc(actionType)}" />
+          <input type="hidden" id="apLabel" value="${ES.esc(actionLabel)}" />
+          <input type="hidden" id="apTargetId" value="${ES.esc(targetId)}" />
+          <input type="hidden" id="apTargetLabel" value="${ES.esc(targetLabel)}" />
+          <input type="hidden" id="apPayload" value="${ES.esc(JSON.stringify(payload))}" />
+          <label class="field-label">سبب الطلب لمدير النظام *</label>
+          <textarea class="field-input" id="apReason" rows="3" required placeholder="اكتب السبب بوضوح لمدير النظام (مثال: طلب العميل الإلغاء / خطأ في الإدخال...)"></textarea>
+          <button type="submit" class="btn btn-primary" style="width:100%;">إرسال الطلب للأدمن للموافقة 🛡️</button>
+        </form>
+      `, false);
+    }
+
+    function submitStaffApprovalForm(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const req = ES.submitApprovalRequest(st, {
+        requester: actorName(),
+        requesterRole: adminUser?.roleTitle || 'موظف',
+        actionType: document.getElementById('apType').value,
+        actionLabel: document.getElementById('apLabel').value,
+        targetId: document.getElementById('apTargetId').value,
+        targetLabel: document.getElementById('apTargetLabel').value,
+        reason: document.getElementById('apReason').value.trim(),
+        payload: JSON.parse(document.getElementById('apPayload').value || '{}')
+      });
+      ES.setState(st);
+      closeModal();
+      renderSidebar();
+      renderPanel();
+      toast(`تم إرسال طلب الموافقة (${req.id}) لمدير النظام بانتظار الاعتماد 🛡️`);
+    }
+
+    // Wrap sensitive delete/approval actions so restricted staff MUST get Super Admin approval
+    const _origDeleteOrder = deleteOrder;
+    deleteOrder = function(orderId) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        const o = (ES.getState().orders || []).find(x => x.id === orderId);
+        return openApprovalRequestModal('DELETE_ORDER', `حذف الطلب ${o ? o.trackingCode : orderId}`, orderId, o ? `${o.trackingCode} — ${o.clientName}` : orderId);
+      }
+      return _origDeleteOrder(orderId);
+    };
+    const _origDeleteClient = deleteClient;
+    deleteClient = function(sid) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        const c = (ES.getState().clients || []).find(x => x.studentId === sid);
+        return openApprovalRequestModal('DELETE_CLIENT', `حذف العميل ${c ? c.username : sid}`, sid, c ? c.username : sid);
+      }
+      return _origDeleteClient(sid);
+    };
+    const _origDeleteQuote = deleteQuote;
+    deleteQuote = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_QUOTE', `حذف طلب عرض السعر ${id}`, id, id);
+      }
+      return _origDeleteQuote(id);
+    };
+    const _origDeletePayLink = deletePayLink;
+    deletePayLink = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_PAYLINK', `حذف رابط الدفع ${id}`, id, id);
+      }
+      return _origDeletePayLink(id);
+    };
+    const _origDeleteLedger = deleteLedgerEntry;
+    deleteLedgerEntry = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_TX', `حذف حركة مالية من الخزينة (${id})`, id, id);
+      }
+      return _origDeleteLedger(id);
+    };
+    const _origApprovePay = approvePaymentReq;
+    approvePaymentReq = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canApprovePayments')) {
+        return openApprovalRequestModal('APPROVE_PAYMENT', `اعتماد تحويل مالي (${id})`, id, id);
+      }
+      return _origApprovePay(id);
+    };
+    const _origDeletePromo = deletePromo;
+    deletePromo = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_PROMO', `حذف كود خصم (${id})`, id, id);
+      }
+      return _origDeletePromo(id);
+    };
+    const _origDeleteTranslator = deleteTranslator;
+    deleteTranslator = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_TRANSLATOR', `حذف مترجم/موظف (${id})`, id, id);
+      }
+      return _origDeleteTranslator(id);
+    };
+    const _origDeleteInv = deleteInv;
+    deleteInv = function(id) {
+      if (!ES.canAdminAction(adminUser, 'canDelete')) {
+        return openApprovalRequestModal('DELETE_INVENTORY', `حذف صنف مخزون (${id})`, id, id);
+      }
+      return _origDeleteInv(id);
+    };
+    if (typeof deleteServiceItem === 'function') {
+      const _origDeleteSvc = deleteServiceItem;
+      deleteServiceItem = function(id) {
+        if (!ES.canAdminAction(adminUser, 'canDelete')) {
+          return openApprovalRequestModal('DELETE_SERVICE', `حذف خدمة (${id})`, id, id);
+        }
+        return _origDeleteSvc(id);
+      };
+    }
+
+    /* ================= ENTERPRISE v5: APPROVALS CENTER PANEL ================= */
+    function renderApprovalsPanel(st, box) {
+      const isSuper = adminUser && adminUser.role === 'SUPER_ADMIN';
+      const allReqs = st.approvalRequests || [];
+      const list = isSuper ? allReqs : allReqs.filter(r => r.requester === actorName() || r.requester === adminUser?.username);
+      const pending = list.filter(r => r.status === 'PENDING');
+
+      box.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong style="color:var(--amber-ink);">${pending.length}</strong><span>طلبات بانتظار الموافقة</span></div>
+          <div class="kpi-box"><strong style="color:var(--green-ink);">${list.filter(r => r.status === 'APPROVED').length}</strong><span>تمت الموافقة والتنفيذ</span></div>
+          <div class="kpi-box"><strong style="color:var(--red-ink);">${list.filter(r => r.status === 'REJECTED').length}</strong><span>طلبات مرفوضة</span></div>
+          <div class="kpi-box"><strong style="color:var(--navy-900);">${isSuper ? 'مدير النظام (صلاحية الاعتماد)' : 'موظف (تقديم ومتابعة)'}</strong><span>دورك الحالي</span></div>
+        </div>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-weight:900;">🛡️ ${isSuper ? 'طلبات الموافقات الواردة من الموظفين والريسبشن' : 'طلبات الموافقة التي أرسلتها للأدمن'}</h3>
+            ${!isSuper ? `<button type="button" class="btn btn-primary btn-sm" onclick="openCustomStaffApproval()">+ إرسال طلب موافقة مخصص للأدمن</button>` : ''}
+          </div>
+          ${list.length ? list.map(r => `
+            <div class="approval-card ${r.status === 'APPROVED' ? 'approved' : (r.status === 'REJECTED' ? 'rejected' : '')}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                    <strong style="font-size:0.96rem;color:var(--navy-900);">${ES.esc(r.actionLabel)}</strong>
+                    <span class="badge badge-neutral" dir="ltr">${ES.esc(r.id)}</span>
+                    <span class="badge ${r.status === 'APPROVED' ? 'badge-success' : (r.status === 'REJECTED' ? 'badge-danger' : 'badge-warn')}">
+                      ${r.status === 'APPROVED' ? '✅ تمت الموافقة والتنفيذ' : (r.status === 'REJECTED' ? '❌ مرفوض' : '⏳ بانتظار قرار الأدمن')}
+                    </span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--muted);">
+                    👤 مقدم الطلب: <strong>${ES.esc(r.requester)}</strong> (${ES.esc(r.requesterRole)}) • 🕒 <span dir="ltr">${ES.esc(r.createdAt)}</span>
+                  </div>
+                  <div style="font-size:0.84rem;color:var(--ink-2);margin-top:6px;background:var(--surface-2);padding:8px 12px;border-radius:10px;">
+                    <strong>السبب:</strong> ${ES.esc(r.reason)}
+                  </div>
+                  ${r.adminNote ? `<div style="font-size:0.8rem;color:var(--cyan-600);margin-top:6px;font-weight:700;">💬 رد الأدمن (${ES.esc(r.resolvedBy)}): ${ES.esc(r.adminNote)}</div>` : ''}
+                </div>
+                ${isSuper && r.status === 'PENDING' ? `
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-green btn-sm" onclick="decideApproval('${r.id}','APPROVED')">✅ موافقة وتنفيذ فوري</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="decideApproval('${r.id}','REJECTED')">❌ رفض</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `).join('') : '<p style="text-align:center;color:var(--muted);padding:26px;">لا توجد طلبات موافقات حالياً</p>'}
+        </div>
+      `;
+    }
+
+    function openCustomStaffApproval() {
+      openApprovalRequestModal('CUSTOM_REQUEST', 'طلب إذن إداري مخصص من الموظف', 'CUSTOM', 'إجراء إداري');
+    }
+
+    function decideApproval(reqId, decision) {
+      const note = prompt(decision === 'APPROVED' ? 'ملاحظة الموافقة (اختياري):' : 'سبب الرفض (اختياري):') || '';
+      const st = ES.getState();
+      ES.resolveApprovalRequest(st, reqId, decision, actorName(), note);
+      ES.setState(st);
+      renderSidebar();
+      renderPanel();
+      toast(decision === 'APPROVED' ? 'تمت الموافقة وتنفيذ الإجراء تلقائياً ✓' : 'تم رفض الطلب وإخطار الموظف');
+    }
+
+    /* ================= ENTERPRISE v6: INTERACTIVE MULTI-TURN STAFF AI COPILOT ================= */
+    let aiChatHistory = [
+      {
+        role: 'bot',
+        engine: 'EVEREST Interactive AI v6.0',
+        text: 'مرحباً بك في المساعد الذكي التفاعلي لفريق EVEREST 🤖✨\nاسألني أي سؤال بحرية — أستطيع:\n• البحث الفوري عن أي طلب بالاسم أو رقم التتبع (`EV-2026-1001`)\n• حساب عروض الأسعار بأي لغة وعملة وتذكر سياق المحادثة (`وبالدولار؟` / `بعد خصم 20%؟`)\n• ترجمة مصطلحات السفارات وصياغة ردود واتساب وإيميلات احترافية\n• تحليل الخزينة والمترجمين والمخزون لحظياً\n💡 وللذكاء الاصطناعي الحر الكامل (Gemini 2.5 Flash)، يمكن للأدمن لصق مفتاح Google AI Studio المجاني في الإعدادات!'
+      }
+    ];
+
+    function formatAiText(txt) {
+      return ES.esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:1px 5px;border-radius:5px;direction:ltr;display:inline-block;">$1</code>');
+    }
+
+    function renderAiCopilotPanel(st, box) {
+      const isSuper = adminUser && adminUser.role === 'SUPER_ADMIN';
+      const srv = ES.getServerStatus();
+      const aiCfg = st.aiConfig || { provider: 'local', model: 'gemini-2.5-flash', apiKey: '', customEndpoint: '' };
+      const cloudReady = Boolean(srv.capabilities?.aiLive || aiCfg.apiKey);
+
+      box.innerHTML = `
+        <div class="ai-shell">
+          <div class="ai-chat-card">
+            <div class="ai-chat-head">
+              <div>
+                <strong style="font-size:1rem;">🤖 مساعد الذكاء الاصطناعي التفاعلي (متصل بـ SQLite)</strong>
+                <div style="font-size:0.74rem;color:#7dd3fc;">يفهم المحادثة المتتابعة • يبحث في الطلبات • يحسب بأي عملة • يصيغ ردود العملاء</div>
+              </div>
+              <span class="badge ${cloudReady ? 'badge-success' : 'badge-gold'}">${cloudReady ? '☁️ Live Cloud AI' : '⚡ Interactive Office AI'}</span>
+            </div>
+
+            <div class="ai-messages" id="aiMessagesBox">
+              ${aiChatHistory.map((m, idx) => `
+                <div class="ai-msg ${m.role}">
+                  <div>${formatAiText(m.text)}</div>
+                  ${m.suggestedActions?.length ? `
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                      ${m.suggestedActions.map(act => act.action === 'OPEN_POS'
+                        ? `<button type="button" class="btn btn-primary btn-xs" onclick="selectSection('POS_INTAKE')">${ES.esc(act.label)}</button>`
+                        : `<button type="button" class="btn btn-outline btn-xs" onclick="quickAiAsk('${ES.esc(act.prompt)}','GENERAL')">${ES.esc(act.label)}</button>`
+                      ).join('')}
+                    </div>` : ''}
+                  ${m.role === 'bot' ? `
+                    <div style="margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <small style="color:var(--muted);font-size:0.68rem;">${ES.esc(m.engine || 'EVEREST AI')}</small>
+                      <button type="button" class="btn btn-soft btn-xs" onclick="copyAiMsg(${idx})">نسخ الرد 📋</button>
+                    </div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <form class="ai-input-bar" onsubmit="sendAiPrompt(event)">
+              <input class="field-input" id="aiPromptInput" style="margin:0;flex:1;" placeholder="اكتب أي سؤال بحرية (ابحث عن طلب، احسب سعر، ترجم مصطلح، اكتب رد للعميل...)" required />
+              <button type="submit" class="btn btn-primary" id="aiSendBtn">إرسال ✨</button>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="adm-card" style="margin:0;">
+              <h3 style="font-weight:900;font-size:0.94rem;margin-bottom:10px;">⚡ أوامر سريعة بضغطة واحدة</h3>
+              <button type="button" class="ai-prompt-btn" onclick="quickAiAsk('احسب سعر ترجمة 6 صفحات قانوني ألماني سريع بختم سفارة', 'QUOTE')">🧮 عرض سعر 6 صفحات ألماني</button>
+              <button type="button" class="ai-prompt-btn" onclick="quickAiAsk('ابحث عن الطلب EV-2026-1001 وهاتلي تفاصيله والمتبقي', 'GENERAL')">🔎 بحث فوري عن الطلب EV-2026-1001</button>
+              <button type="button" class="ai-prompt-btn" onclick="quickAiAsk('ترجم قيد عائلي وشهادة ميلاد وسجل تجاري للسفارة', 'GENERAL')">🌐 ترجمة مصطلحات السفارات</button>
+              <button type="button" class="ai-prompt-btn" onclick="quickAiAsk('اكتب رسالة واتساب احترافية لمتابعة الطلب EV-2026-1001', 'WHATSAPP')">💬 صياغة رد واتساب لعميل</button>
+              <button type="button" class="ai-prompt-btn" onclick="quickAiAsk('اعرض لي ملخص المكتب وإيرادات الخزينة والمترجمين المتاحين اليوم', 'BRIEFING')">📋 ملخص المكتب والخزينة اليوم</button>
+              <button type="button" class="btn btn-outline btn-xs" style="width:100%;margin-top:4px;" onclick="aiChatHistory=aiChatHistory.slice(0,1);renderPanel();">مسح المحادثة</button>
+            </div>
+
+            ${isSuper ? `
+              <form class="adm-card" style="margin:0;" onsubmit="saveAiConfig(event)">
+                <h3 style="font-weight:900;font-size:0.92rem;margin-bottom:6px;">🔌 ربط ذكاء اصطناعي سحابي حقيقي</h3>
+                <p style="font-size:0.72rem;color:var(--muted);margin-bottom:8px;">أضف مفتاح <strong>Gemini مجاني</strong> من Google AI Studio أو OpenAI لردود حرة بلا حدود.</p>
+                <select class="field-input" id="aiProvSel">
+                  <option value="local" ${aiCfg.provider === 'local' ? 'selected' : ''}>محرك EVEREST المدمج (مجاني دائماً)</option>
+                  <option value="gemini" ${aiCfg.provider === 'gemini' ? 'selected' : ''}>Google Gemini 2.5 Flash (مجاني بـ API Key)</option>
+                  <option value="openai" ${aiCfg.provider === 'openai' ? 'selected' : ''}>OpenAI GPT-4o-mini</option>
+                  <option value="openrouter" ${aiCfg.provider === 'openrouter' ? 'selected' : ''}>OpenRouter (كل النماذج)</option>
+                </select>
+                <input class="field-input" type="password" id="aiKeyInp" dir="ltr" value="${ES.esc(aiCfg.apiKey || '')}" placeholder="AIza... أو sk-..." />
+                <button type="submit" class="btn btn-navy btn-sm" style="width:100%;">حفظ وتفعيل الذكاء الاصطناعي ✓</button>
+              </form>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      const msgBox = document.getElementById('aiMessagesBox');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function copyAiMsg(idx) {
+      const m = aiChatHistory[idx];
+      if (m) navigator.clipboard?.writeText(m.text).then(() => toast('تم نسخ رد المساعد الذكي ✓')).catch(() => {});
+    }
+
+    async function quickAiAsk(text, mode) {
+      const inp = document.getElementById('aiPromptInput');
+      if (inp) inp.value = text;
+      await runAiQuery(text, mode);
+    }
+
+    async function sendAiPrompt(e) {
+      e.preventDefault();
+      const inp = document.getElementById('aiPromptInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      await runAiQuery(text, 'GENERAL');
+    }
+
+    async function runAiQuery(text, mode) {
+      const prevHistory = aiChatHistory.slice(-8).map(m => ({ role: m.role, text: m.text }));
+      aiChatHistory.push({ role: 'user', text });
+      renderPanel();
+      const res = await ES.askStaffAi(text, mode, prevHistory);
+      aiChatHistory.push({
+        role: 'bot',
+        text: res.reply || 'حدث خطأ مؤقت، حاول مجدداً.',
+        engine: res.engine || 'EVEREST AI',
+        suggestedActions: res.suggestedActions || []
+      });
+      renderPanel();
+    }
+
+    function saveAiConfig(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      const prov = document.getElementById('aiProvSel').value;
+      st.aiConfig = {
+        provider: prov,
+        model: prov === 'gemini' ? 'gemini-2.5-flash' : (prov === 'openai' ? 'gpt-4o-mini' : 'google/gemini-2.0-flash-001'),
+        apiKey: document.getElementById('aiKeyInp').value.trim(),
+        customEndpoint: ''
+      };
+      ES.setState(st);
+      toast('تم حفظ وتفعيل إعدادات الذكاء الاصطناعي ✓');
+      renderPanel();
+    }
+
+    /* ================= ENTERPRISE v6: STAFF SELF-SERVICE ACCOUNT & TIMED PASSWORD RESET ================= */
+    function checkMandatoryPasswordChange() {
+      if (!adminUser || adminUser.role === 'SUPER_ADMIN') return;
+      const st = ES.getState();
+      const sub = (st.subAdmins || []).find(s => s.username.toLowerCase() === String(adminUser.username || '').toLowerCase());
+      if (!sub) return;
+      const chk = ES.needsPasswordChange(sub);
+      if (chk.required) {
+        openMyAccountModal(true, chk.reason);
+      }
+    }
+
+    function openMyAccountModal(forced = false, reason = '') {
+      if (!adminUser) return;
+      if (adminUser.role === 'SUPER_ADMIN') {
+        return openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3 style="font-weight:900;color:var(--navy-900);">👑 حساب مدير النظام العام</h3>
+            <button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);line-height:1.8;margin-bottom:14px;">أنت مسجّل الدخول بصلاحية <strong>مدير النظام العام (${ES.esc(adminUser.username)})</strong>. يمكنك إدارة حسابات الموظفين وتفعيل التايمينج وتغيير كلمات المرور الإلزامية من قسم <strong>الموظفون والصلاحيات</strong>.</p>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal();selectSection('PERMISSIONS');">فتح إدارة الموظفين والصلاحيات 🔐</button>
+        `, false);
+      }
+      const st = ES.getState();
+      const sub = (st.subAdmins || []).find(s => s.username.toLowerCase() === String(adminUser.username || '').toLowerCase());
+      if (!sub) return toast('تعذر قراءة بيانات الحساب');
+      const allowUserEdit = sub.canChangeCredentials !== false;
+      const title = forced
+        ? (reason === 'EXPIRED' ? '⏳ انتهى توقيت كلمة المرور — يجب تحديثها الآن' : '🔑 تغيير كلمة المرور الإلزامي (لمرة واحدة)')
+        : '👤 إعدادات حسابي (تغيير اسم المستخدم وكلمة المرور)';
+      const expMins = Number(sub.passwordExpiryMinutes || 0);
+      const expLeft = sub.passwordExpiresAt ? Math.max(0, Math.round((sub.passwordExpiresAt - Date.now()) / 60000)) : 0;
+
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="font-weight:900;color:var(--navy-900);">${title}</h3>
+          ${!forced ? '<button type="button" class="btn btn-outline btn-xs" onclick="closeModal()">✕</button>' : ''}
+        </div>
+        ${forced ? `
+          <div style="background:var(--amber-bg);color:var(--amber-ink);border-radius:12px;padding:12px 14px;font-size:0.84rem;font-weight:700;margin-bottom:14px;">
+            ${reason === 'EXPIRED' ? 'انتهت المدة المحددة (التايمينج) لكلمة المرور الخاصة بك. يرجى تعيين كلمة مرور جديدة للمتابعة بأمان.' : 'بناءً على سياسة الأمان، يجب تغيير كلمة المرور المؤقتة لمرة واحدة الآن قبل استخدام النظام.'}
+          </div>` : `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
+            الدور الوظيفي: <strong>${ES.esc(sub.roleTitle || 'موظف')}</strong>
+            ${expMins > 0 ? ` • ⏳ التايمينج المتبقي: <strong>${expLeft} دقيقة</strong>` : ''}
+            ${sub.lastPasswordChangeAt ? ` • آخر تحديث: <span dir="ltr">${ES.esc(sub.lastPasswordChangeAt)}</span>` : ''}
+          </div>`}
+        ${!allowUserEdit && !forced ? `
+          <p style="color:var(--red-ink);font-weight:700;font-size:0.86rem;">تعديل بيانات الحساب مغلق حالياً من قِبل مدير النظام.</p>
+        ` : `
+          <form onsubmit="submitMyCredentials(event, ${forced})">
+            <label class="field-label">اسم المستخدم الجديد ${allowUserEdit ? '(يمكنك تغييره إذا أحببت)' : '(مقفل من الأدمن)'}</label>
+            <input class="field-input" id="myNewUser" value="${ES.esc(sub.username)}" ${allowUserEdit ? 'required' : 'readonly style="background:#f1f5f9;"'} />
+            <label class="field-label">كلمة المرور الجديدة ${forced ? '*' : '(اتركها فارغة إذا كنت تغيّر اسم المستخدم فقط)'}</label>
+            <input class="field-input" type="password" id="myNewPass" ${forced ? 'required' : ''} minlength="4" placeholder="أدخل كلمة المرور الجديدة (4 أحرف فأكثر)" />
+            <label class="field-label">تأكيد كلمة المرور الجديدة</label>
+            <input class="field-input" type="password" id="myNewPass2" ${forced ? 'required' : ''} minlength="4" placeholder="أعد كتابة كلمة المرور الجديدة" />
+            <button type="submit" class="btn btn-primary" style="width:100%;">حفظ بيانات الدخول الجديدة ✓</button>
+          </form>
+        `}
+      `, false, forced);
+    }
+
+    function submitMyCredentials(e, forced) {
+      e.preventDefault();
+      const newUser = document.getElementById('myNewUser').value.trim();
+      const p1 = document.getElementById('myNewPass').value.trim();
+      const p2 = document.getElementById('myNewPass2').value.trim();
+      if (forced && !p1) return toast('يرجى كتابة كلمة المرور الجديدة');
+      if (p1 && p1 !== p2) return toast('كلمتا المرور غير متطابقتين!');
+      const st = ES.getState();
+      const res = ES.updateStaffCredentials(st, adminUser.username, newUser, p1);
+      if (!res.ok) return toast(res.error);
+      ES.setState(st);
+      adminUser = { ...adminUser, username: res.sub.username };
+      ES.setAdminSession(adminUser);
+      document.getElementById('adminRoleLabel').textContent = `${adminUser.roleTitle || 'مسؤول فرعي'} (${adminUser.username})`;
+      closeModal(true);
+      toast('تم تحديث اسم المستخدم وكلمة المرور بنجاح وحفظها في قاعدة البيانات ✓');
+    }
+
+    /* ================= ENTERPRISE v6: GMAIL / GOOGLE SHEETS & GOOGLE DRIVE CLOUD SYNC PANEL ================= */
+    function renderCloudSyncPanel(st, box) {
+      const cfg = st.cloudSyncConfig || {};
+      const srv = ES.getServerStatus();
+      box.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><strong style="color:var(--green-ink);">${srv.connected ? 'متصلة ✓' : 'محلي'}</strong><span>قاعدة بيانات SQLite الحية</span></div>
+          <div class="kpi-box"><strong style="color:${cfg.gmailBridgeUrl ? 'var(--cyan-600)' : 'var(--amber-ink)'};">${cfg.gmailBridgeUrl ? 'مربوطة ✓' : 'بانتظار الرابط'}</strong><span>حالة ربط Gmail / Google Drive</span></div>
+          <div class="kpi-box"><strong>${cfg.syncImages !== false ? 'مفعل (صور + PDF)' : 'متوقف'}</strong><span>رفع الصور والمستندات لـ Drive</span></div>
+          <div class="kpi-box"><strong style="font-size:0.88rem;">${ES.esc(cfg.lastSyncStatus || 'جاهز للربط')}</strong><span>آخر مزامنة سحابية</span></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <form class="adm-card" onsubmit="saveCloudSyncConfig(event)">
+            <h3 style="font-weight:900;margin-bottom:6px;">☁️ ربط قاعدة البيانات والصور بحساب Gmail / Google Drive</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">ضع رابط <strong>Google Apps Script Web App</strong> الخاص بحساب Gmail بتاعك، وأي طلب جديد أو دفعة مالية أو صورة/مستند مرفوع هيتحفظ أوتوماتيك في Google Sheets وGoogle Drive ويبعتلك تنبيه على Gmail!</p>
+
+            <label class="field-label">رابط جسر Gmail / Google Apps Script (أو رابط Webhook) *</label>
+            <input class="field-input" id="csUrl" dir="ltr" value="${ES.esc(cfg.gmailBridgeUrl || '')}" placeholder="https://script.google.com/macros/s/....../exec" />
+
+            <label class="field-label">بريد Gmail لاستقبال التنبيهات التلقائية</label>
+            <input class="field-input" type="email" id="csEmail" dir="ltr" value="${ES.esc(cfg.gmailEmail || '')}" placeholder="yourname@gmail.com" />
+
+            <label class="field-label">رابط مجلد Google Drive للصور والملفات (اختياري)</label>
+            <input class="field-input" id="csDrive" dir="ltr" value="${ES.esc(cfg.driveFolderLink || '')}" placeholder="https://drive.google.com/drive/folders/..." />
+
+            <div class="addon-checks" style="margin-bottom:14px;">
+              <label class="addon-check"><input type="checkbox" id="csAuto" ${cfg.autoSyncEnabled !== false ? 'checked' : ''} /> <span>مزامنة الطلبات والمدفوعات تلقائياً لحظة بلحظة</span></label>
+              <label class="addon-check"><input type="checkbox" id="csImgs" ${cfg.syncImages !== false ? 'checked' : ''} /> <span>رفع الصور والمستندات وإيصالات الدفع تلقائياً لـ Drive</span></label>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">💾 حفظ إعدادات الربط</button>
+              <button type="button" class="btn btn-navy" onclick="runCloudBridgeTest()">⚡ اختبار الاتصال الآن</button>
+              <button type="button" class="btn btn-green" onclick="runCloudSyncNow()">🔄 مزامنة كل البيانات الآن</button>
+            </div>
+            <div id="cloudTestResult" style="margin-top:12px;font-size:0.82rem;"></div>
+          </form>
+
+          <div class="adm-card">
+            <h3 style="font-weight:900;margin-bottom:8px;">📖 كيف تحصل على رابط الـ Gmail في دقيقتين (مجاني 100%)؟</h3>
+            <ol style="font-size:0.83rem;color:var(--ink-2);line-height:1.95;padding-right:20px;margin-bottom:14px;">
+              <li>اضغط على الزر بالأسفل لنسخ كود <strong>Google Apps Script</strong> الجاهز.</li>
+              <li>افتح <a href="https://script.google.com" target="_blank" style="color:var(--cyan-600);font-weight:800;">script.google.com</a> بحساب Gmail بتاعك واضغط <strong>New Project</strong> والصق الكود.</li>
+              <li>اضغط <strong>Deploy → New deployment → Web app</strong> واجعل الوصول <strong>Anyone</strong> ثم اضغط Deploy.</li>
+              <li>انسخ الرابط اللي ينتهي بـ <code>/exec</code> والصقه هنا واضغط <strong>حفظ واختبار</strong> — هينشئ تلقائياً جدول <strong>Google Sheets</strong> ومجلد <strong>Google Drive</strong> للصور والملفات!</li>
+            </ol>
+            <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:10px;" onclick="copyAppsScriptCode()">📋 نسخ كود ربط Gmail و Google Drive (Apps Script)</button>
+            <a href="google-apps-script-bridge.gs" target="_blank" class="btn btn-outline btn-sm" style="width:100%;text-align:center;">📄 عرض ملف الكود كاملاً</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveCloudSyncConfig(e) {
+      e.preventDefault();
+      const st = ES.getState();
+      st.cloudSyncConfig = {
+        ...(st.cloudSyncConfig || {}),
+        gmailBridgeUrl: document.getElementById('csUrl').value.trim(),
+        gmailEmail: document.getElementById('csEmail').value.trim(),
+        driveFolderLink: document.getElementById('csDrive').value.trim(),
+        autoSyncEnabled: document.getElementById('csAuto').checked,
+        syncImages: document.getElementById('csImgs').checked,
+        lastSyncStatus: document.getElementById('csUrl').value.trim() ? 'تم حفظ الرابط ✓' : 'غير مربوط بعد'
+      };
+      ES.logAudit(st, actorName(), 'تحديث إعدادات ربط Gmail / Google Drive', st.cloudSyncConfig.gmailEmail || 'Cloud Bridge');
+      ES.setState(st);
+      renderSidebar();
+      renderPanel();
+      toast('تم حفظ إعدادات ربط Gmail و Google Drive ✓');
+    }
+
+    async function runCloudBridgeTest() {
+      const box = document.getElementById('cloudTestResult');
+      const url = document.getElementById('csUrl')?.value.trim();
+      if (!url) return toast('ضع رابط جسر Gmail / Google Apps Script أولاً');
+      if (box) box.innerHTML = '<span style="color:var(--cyan-600);font-weight:700;">⏳ جارٍ اختبار الاتصال بـ Gmail و Google Sheets...</span>';
+      const res = await ES.testCloudBridge({
+        gmailBridgeUrl: url,
+        gmailEmail: document.getElementById('csEmail')?.value.trim() || '',
+        driveFolderLink: document.getElementById('csDrive')?.value.trim() || ''
+      });
+      if (box) {
+        box.innerHTML = res.ok
+          ? `<div style="background:var(--green-bg);color:var(--green-ink);padding:10px 12px;border-radius:10px;font-weight:700;">✓ تم الاتصال والمزامنة بنجاح! ${res.response?.sheetUrl ? `<a href="${ES.esc(res.response.sheetUrl)}" target="_blank" style="text-decoration:underline;">فتح Google Sheet</a>` : ''}</div>`
+          : `<div style="background:var(--amber-bg);color:var(--amber-ink);padding:10px 12px;border-radius:10px;font-weight:700;">⚠️ تعذر الوصول للرابط الآن (${ES.esc(res.error || 'تأكد من صحة رابط /exec والصلاحية Anyone')}). قاعدة بيانات SQLite المحلية تعمل بشكل طبيعي.</div>`;
+      }
+    }
+
+    async function runCloudSyncNow() {
+      const res = await ES.syncCloudBridgeNow();
+      toast(res.ok ? 'تمت مزامنة كافة البيانات مع Gmail / Google Sheets ✓' : ('تعذر المزامنة: ' + (res.error || res.reason || 'أضف رابط الجسر أولاً')));
+    }
+
+    async function copyAppsScriptCode() {
+      try {
+        const res = await fetch('google-apps-script-bridge.gs');
+        const txt = await res.text();
+        await navigator.clipboard.writeText(txt);
+        toast('تم نسخ كود Google Apps Script كاملاً — الصقه في script.google.com ✓');
+      } catch {
+        toast('افتح ملف google-apps-script-bridge.gs المرفق في مجلد المشروع لنسخ الكود');
+      }
+    }
+
+    // Periodic timer (every 20s) to enforce timed password expiry while employee is logged in
+    setInterval(() => {
+      if (adminUser && adminUser.role !== 'SUPER_ADMIN' && !modalLocked) {
+        checkMandatoryPasswordChange();
+      }
+    }, 20000);
+
+    ES.onSync(() => { if (adminUser) { renderSidebar(); renderPanel(); } });
+    if (adminUser) enterShell();
+  </script>
+  <script src="everest-bg.js"></script>
+</body>
+</html>
